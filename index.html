@@ -618,6 +618,140 @@
     .btn-cancel { background: #F2F4F6; color: var(--sub); }
     .btn-save { background: var(--primary); color: #FFF; }
     .btn-del { background: #FEE2E2; color: #DC2626; flex: 0.6; }
+
+    /* ---- 실납부 · 교재비 · 납부 주기 ---- */
+    .app-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .header-actions { flex-shrink: 0; }
+    .icon-btn.bell { padding: 7px 9px; font-size: 15px; line-height: 1.1; }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: #E5E8EB;
+      padding: 3px;
+      border-radius: 11px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--sub);
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg-btn.on { background: #FFF; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .tu-live {
+      background: #F7F8FA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: -4px 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+    .tu-live b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tu-live .monthly {
+      margin-top: 2px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #1B64DA;
+      font-variant-numeric: tabular-nums;
+    }
+    .tu-live .hint { margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .form-group label .lbl-hint { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+    .ts-label { margin-top: 8px; font-size: 11.5px; font-weight: 700; opacity: 0.85; }
+    .ts-split {
+      display: flex;
+      gap: 16px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.22);
+    }
+    .ts-split > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ts-split span { font-size: 11px; font-weight: 600; opacity: 0.85; }
+    .ts-split b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+    .ts-note { margin-top: 7px; font-size: 11px; font-weight: 600; opacity: 0.8; line-height: 1.4; }
+
+    .tc-amount-row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+    .tc-amount-row .tc-amount { margin-top: 0; }
+    .tc-amount-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .tc-lines { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--sub); }
+    .tc-lines span { white-space: nowrap; }
+    .tc-lines .em { color: #1B64DA; }
+    .tc-monthly {
+      margin-top: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #6D28D9;
+      font-variant-numeric: tabular-nums;
+    }
+    .tc-monthly .small { font-size: 11px; font-weight: 700; color: #8B5CF6; }
+    .met.cycle { background: #F3EAFE; color: #6D28D9; }
+    .met.dim { background: #FFF4E5; color: #B45309; }
+
+    /* ---- .ics (아이폰 캘린더) 내보내기 ---- */
+    .ics-info {
+      background: #F7F8FA;
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+    .ics-info b { color: var(--text); }
+    .ics-info .big { display: block; margin-bottom: 3px; font-size: 15px; font-weight: 800; color: var(--text); }
+    .modal > .btn { width: 100%; margin-bottom: 8px; }
+    .ics-alt { background: #EEF2FF; color: #4338CA; }
+    .ics-status {
+      display: none;
+      background: #E7F8EF;
+      color: #047857;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .ics-status b { color: #065F46; }
+    .ics-url { display: flex; gap: 6px; margin-bottom: 12px; }
+    .ics-url input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FAFAFB;
+      color: var(--sub);
+      font-size: 11.5px;
+      font-family: inherit;
+    }
+    .ics-url button {
+      border: none;
+      background: #191F28;
+      color: #FFF;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .ics-steps { margin: 0 0 12px; padding-left: 18px; font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.6; }
+    .ics-steps b { color: var(--text); }
+    .ics-week-btn { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -625,6 +759,7 @@
     <div class="top-row">
       <div class="app-title">🎒 우리집 학원 스케줄</div>
       <div class="header-actions">
+        <button class="icon-btn bell" onclick="openIcsModal()" title="아이폰 캘린더 5분 전 알림" aria-label="아이폰 캘린더 5분 전 알림으로 내보내기">🔔</button>
         <button class="icon-btn" onclick="openKidModal()">+ 아이</button>
         <button class="icon-btn primary" id="btnAddMain" onclick="openEventModal()">+ 일정</button>
       </div>
@@ -731,9 +866,35 @@
         <input type="text" id="tuName" placeholder="예: 영어학원, 피아노, 태권도" />
       </div>
       <div class="form-group">
-        <label>월 수업료 (원)</label>
-        <input type="text" id="tuAmount" inputmode="numeric" placeholder="예: 250,000" />
+        <label>납부 주기</label>
+        <div class="seg" id="tuCycleSeg">
+          <button type="button" class="seg-btn on" data-cycle="monthly" onclick="setTuCycle('monthly')">매월</button>
+          <button type="button" class="seg-btn" data-cycle="quarterly" onclick="setTuCycle('quarterly')">분기 (3개월)</button>
+        </div>
       </div>
+      <div class="form-group" id="tuCycleStartGroup" style="display:none">
+        <label>분기 납부 시작 월 <span class="lbl-hint">3개월마다 이 달부터 납부</span></label>
+        <select id="tuCycleStart"></select>
+      </div>
+      <div class="form-group">
+        <label id="tuAmountLabel">월 수업료 (원)</label>
+        <input type="text" class="num-input" id="tuAmount" inputmode="numeric" placeholder="예: 250,000" />
+      </div>
+      <div class="form-group">
+        <label>실제 납부 금액 (원) <span class="lbl-hint">할인·보강 차감 등 실제 결제액</span></label>
+        <input type="text" class="num-input" id="tuActual" inputmode="numeric" placeholder="비우면 위 수업료와 동일" />
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>교재비 (원)</label>
+          <input type="text" class="num-input" id="tuBook" inputmode="numeric" placeholder="없으면 비워두기" />
+        </div>
+        <div class="form-group">
+          <label>교재명 / 메모</label>
+          <input type="text" id="tuBookMemo" placeholder="예: 수학의 정석" />
+        </div>
+      </div>
+      <div class="tu-live" id="tuLive"></div>
       <div class="row-2">
         <div class="form-group">
           <label>결제일 (선택)</label>
@@ -741,13 +902,43 @@
         </div>
         <div class="form-group">
           <label>결제수단 (선택)</label>
-          <input type="text" id="tuMethod" placeholder="예: 더모아" />
+          <input type="text" id="tuMethod" placeholder="예: 더모아" list="tuMethodList" />
+          <datalist id="tuMethodList">
+            <option value="더모아"></option>
+            <option value="현아플"></option>
+            <option value="계좌이체"></option>
+            <option value="카드"></option>
+            <option value="현금"></option>
+          </datalist>
         </div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-del" id="btnTuDelete" style="display:none" onclick="deleteTuition()">삭제</button>
         <button class="btn btn-cancel" onclick="closeModal('tuitionModal')">취소</button>
         <button class="btn btn-save" onclick="saveTuition()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아이폰 캘린더 .ics 내보내기 -->
+  <div class="modal-backdrop" id="icsModal">
+    <div class="modal">
+      <h3>🔔 아이폰 캘린더에 5분 전 알림</h3>
+      <div class="ics-info" id="icsInfo"></div>
+      <div class="ics-status" id="icsStatus"></div>
+      <button class="btn btn-save" id="icsBtnPrimary">🔔 캘린더에 추가</button>
+      <button class="btn ics-alt" id="icsBtnAlt">다른 범위로 내보내기</button>
+      <div class="ics-url">
+        <input type="text" id="icsUrlInput" readonly />
+        <button type="button" id="icsCopyBtn" onclick="copyIcsUrl()">복사</button>
+      </div>
+      <ol class="ics-steps">
+        <li>위 주소를 <b>사파리</b>에 붙여 넣으면 .ics 파일이 내려받아져요. (홈 화면 앱에서는 파일이 안 열릴 때 사용)</li>
+        <li>파일을 열고 <b>모두 추가</b>를 누르면, 요일마다 매주 반복되는 일정이 들어가요.</li>
+        <li>알림은 일정 시작 <b>5분 전</b>에 울려요. 캘린더 앱 → 일정 → 알림에서 확인·수정할 수 있어요.</li>
+      </ol>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('icsModal')">닫기</button>
       </div>
     </div>
   </div>
@@ -899,6 +1090,44 @@
       return (Number(n) || 0).toLocaleString("ko-KR");
     }
 
+    /* ---------- 수업료 계산 도우미 (기존 데이터에 필드가 없어도 안전) ---------- */
+    function tuCycleOf(t) { return t && t.cycle === "quarterly" ? "quarterly" : "monthly"; }
+    function tuBase(t) { const n = Number(t && t.amount); return isFinite(n) ? n : 0; }
+    // 실제 납부 금액이 있으면 그 금액, 비어 있으면 기준 수업료와 동일 취급
+    function tuPay(t) {
+      const raw = t ? t.actualAmount : null;
+      if (raw !== null && raw !== undefined && raw !== "") {
+        const n = Number(raw);
+        if (isFinite(n) && n > 0) return n;
+      }
+      return tuBase(t);
+    }
+    function tuBookFee(t) { const n = Number(t && t.bookFee); return isFinite(n) && n > 0 ? n : 0; }
+    // 1회 납부 총액 (수업료 실납부 + 교재비)
+    function tuCycleTotal(t) { return tuPay(t) + tuBookFee(t); }
+    function tuDiv(t) { return tuCycleOf(t) === "quarterly" ? 3 : 1; }
+    function tuMonthly(t) { return Math.round(tuCycleTotal(t) / tuDiv(t)); }
+    function tuStartMonth(t) {
+      const m = Number(t && t.cycleStart);
+      return (m >= 1 && m <= 12) ? m : (new Date().getMonth() + 1);
+    }
+    // 분기 항목: 3개월 간격으로 돌아오는 납부 달인지
+    function tuDueInMonth(t, monthNum) {
+      if (tuCycleOf(t) !== "quarterly") return true;
+      const s = tuStartMonth(t);
+      return (((monthNum - s) % 3) + 3) % 3 === 0;
+    }
+    function tuDueMonths(t) {
+      const s = tuStartMonth(t);
+      return [0, 1, 2].map(i => ((s - 1 + 3 * i) % 12) + 1);
+    }
+
+    function numVal(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      return Number(String(el.value).replace(/[^\d]/g, "") || 0);
+    }
+
     function monthKey(d) {
       const x = d || new Date();
       return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0");
@@ -1011,7 +1240,8 @@
           `;
         }).join("");
 
-        main.innerHTML = `<div class="week-grid">${weekCols}</div><div class="weekend-grid">${weekendCols}</div>`;
+        main.innerHTML = `<div class="week-grid">${weekCols}</div><div class="weekend-grid">${weekendCols}</div>
+          <button class="tuition-add ics-week-btn" onclick="openIcsModal()">🔔 이 주간 일정, 아이폰 캘린더에 5분 전 알림으로</button>`;
         return;
       }
 
@@ -1034,10 +1264,14 @@
         return;
       }
 
-      const total = rows.reduce((s, r) => s + (Number(r.t.amount) || 0), 0);
-      const paidRows = rows.filter(r => r.t.paid && r.t.paid[mk]);
-      const unpaidRows = rows.filter(r => !(r.t.paid && r.t.paid[mk]));
-      const unpaidTotal = unpaidRows.reduce((s, r) => s + (Number(r.t.amount) || 0), 0);
+      const monthlyTotal = rows.reduce((s, r) => s + tuMonthly(r.t), 0);
+      const curMonth = new Date().getMonth() + 1;
+      const dueRows = rows.filter(r => tuDueInMonth(r.t, curMonth));
+      const offRows = rows.filter(r => !tuDueInMonth(r.t, curMonth));
+      const actualTotal = dueRows.reduce((s, r) => s + tuCycleTotal(r.t), 0);
+      const paidRows = dueRows.filter(r => r.t.paid && r.t.paid[mk]);
+      const unpaidRows = dueRows.filter(r => !(r.t.paid && r.t.paid[mk]));
+      const unpaidTotal = unpaidRows.reduce((s, r) => s + tuCycleTotal(r.t), 0);
 
       rows.sort((a, b) => {
         const pa = a.t.payDay ? Number(a.t.payDay) : 99;
@@ -1045,20 +1279,46 @@
         return pa - pb || (a.t.name || "").localeCompare(b.t.name || "");
       });
 
-      const cards = rows.map(({ t, kid, ki }) => `
-        <div class="tuition-card ${t.paid && t.paid[mk] ? 'paid-card' : ''}" onclick="openTuitionModal('${kid.id}','${t.id}')">
+      const cards = rows.map(({ t, kid, ki }) => {
+        const isQ = tuCycleOf(t) === "quarterly";
+        const base = tuBase(t), pay = tuPay(t), book = tuBookFee(t);
+        const total = pay + book;
+        const isPaid = !!(t.paid && t.paid[mk]);
+        const due = tuDueInMonth(t, curMonth);
+
+        const lines = [];
+        if (isQ || book || pay !== base) lines.push(`<span>수업료 ${won(base)}원</span>`);
+        if (book) lines.push(`<span>교재비 ${won(book)}원${t.bookMemo ? " · " + esc(t.bookMemo) : ""}</span>`);
+        if (pay !== base) lines.push(`<span class="em">실납부 ${won(pay)}원</span>`);
+
+        const meta = [];
+        if (isQ) meta.push(`<span class="met cycle">분기 (3개월)</span>`);
+        const monthsTxt = isQ ? tuDueMonths(t).join("·") + "월" : "매월";
+        if (t.payDay) meta.push(`<span class="met">${monthsTxt} ${t.payDay}일</span>`);
+        else if (isQ) meta.push(`<span class="met">${monthsTxt} 납부</span>`);
+        if (t.method) meta.push(`<span class="met">${esc(t.method)}</span>`);
+        if (!due) meta.push(`<span class="met dim">이번 달 납부 없음</span>`);
+
+        return `
+        <div class="tuition-card ${isPaid ? 'paid-card' : ''}" onclick="openTuitionModal('${kid.id}','${t.id}')">
           <div class="tc-top">
             ${allMode ? `<span class="kid-tag ${kidColor(ki)}">${kidShort(kid.name)}</span>` : ""}
-            <span class="tc-name">${t.name}</span>
-            <button class="pay-toggle ${t.paid && t.paid[mk] ? 'paid' : ''}" onclick="event.stopPropagation();togglePaid('${kid.id}','${t.id}')">${t.paid && t.paid[mk] ? '납부완료' : '미납'}</button>
+            <span class="tc-name">${esc(t.name)}</span>
+            <button class="pay-toggle ${isPaid ? 'paid' : ''}" onclick="event.stopPropagation();togglePaid('${kid.id}','${t.id}')">${isPaid ? '납부완료' : '미납'}</button>
           </div>
-          <div class="tc-amount">${won(t.amount)}<span class="won">원</span></div>
-          ${(t.payDay || t.method) ? `<div class="tc-meta">
-            ${t.payDay ? `<span class="met">매월 ${t.payDay}일</span>` : ""}
-            ${t.method ? `<span class="met">${t.method}</span>` : ""}
-          </div>` : ""}
-        </div>
-      `).join("");
+          <div class="tc-amount-row">
+            <span class="tc-amount">${won(total)}<span class="won">원</span></span>
+            ${isQ ? `<span class="tc-amount-label">분기 1회 납부</span>` : (lines.length ? `<span class="tc-amount-label">합계</span>` : "")}
+          </div>
+          ${lines.length ? `<div class="tc-lines">${lines.join("")}</div>` : ""}
+          ${isQ ? `<div class="tc-monthly">월 ${won(tuMonthly(t))}원 <span class="small">환산</span></div>` : ""}
+          ${meta.length ? `<div class="tc-meta">${meta.join("")}</div>` : ""}
+        </div>`;
+      }).join("");
+
+      const offNote = offRows.length
+        ? `<div class="ts-note">분기 ${offRows.length}건은 이번 달 납부 없음 · ${offRows.map(r => tuDueMonths(r.t).join("·") + "월").join(" / ")} 납부</div>`
+        : "";
 
       main.innerHTML = `
         <div class="tuition-summary">
@@ -1066,8 +1326,13 @@
             <span>${monthLabel()} 학원비${allMode ? " · 전체" : ""}</span>
             <span class="ts-count">${rows.length}건 중 ${paidRows.length}건 납부</span>
           </div>
-          <div class="ts-total">${won(total)}<span class="won">원</span></div>
-          <div class="ts-sub">${unpaidRows.length ? `미납 ${unpaidRows.length}건 · ${won(unpaidTotal)}원` : "이번 달 납부 완료 🎉"}</div>
+          <div class="ts-label">월 환산 합계</div>
+          <div class="ts-total">${won(monthlyTotal)}<span class="won">원</span></div>
+          <div class="ts-split">
+            <div><span>이번 달 실납부</span><b>${won(actualTotal)}원</b></div>
+            <div><span>${unpaidRows.length ? "미납" : "이번 달"}</span><b>${unpaidRows.length ? won(unpaidTotal) + "원 · " + unpaidRows.length + "건" : "완료 🎉"}</b></div>
+          </div>
+          ${offNote}
         </div>
         <div class="tuition-list">${cards}</div>
         <button class="tuition-add" onclick="openTuitionModal()">+ 수업료 추가</button>
@@ -1245,10 +1510,64 @@
     }
 
     /* ---------- 수업료 ---------- */
+    let tuCycleValue = "monthly";
+
     function buildPayDayOptions() {
       let html = `<option value="">지정 안 함</option>`;
       for (let d = 1; d <= 31; d++) html += `<option value="${d}">매월 ${d}일</option>`;
       document.getElementById("tuPayDay").innerHTML = html;
+    }
+
+    function buildCycleStartOptions() {
+      const cur = new Date().getMonth() + 1;
+      document.getElementById("tuCycleStart").innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
+        .map(m => `<option value="${m}"${m === cur ? " selected" : ""}>${m}월${m === cur ? " (이번 달)" : ""}</option>`)
+        .join("");
+    }
+
+    // 납부 주기 토글: 달라지는 라벨·시작월 칸·월 환산 표시를 한 번에
+    function setTuCycle(v) {
+      tuCycleValue = v === "quarterly" ? "quarterly" : "monthly";
+      const isQ = tuCycleValue === "quarterly";
+      document.querySelectorAll("#tuCycleSeg .seg-btn").forEach(b => {
+        b.classList.toggle("on", b.dataset.cycle === tuCycleValue);
+      });
+      document.getElementById("tuCycleStartGroup").style.display = isQ ? "block" : "none";
+      document.getElementById("tuAmountLabel").textContent = isQ ? "분기 수업료 (원)" : "월 수업료 (원)";
+      document.getElementById("tuAmount").placeholder = isQ ? "예: 750,000 (3개월분)" : "예: 250,000";
+      updateTuLive();
+    }
+
+    // 입력하는 대로 1회 납부 합계·월 환산을 실시간 표시
+    function updateTuLive() {
+      const box = document.getElementById("tuLive");
+      if (!box) return;
+      const base = numVal("tuAmount");
+      const actualRaw = document.getElementById("tuActual").value.replace(/[^\d]/g, "");
+      const pay = actualRaw ? Number(actualRaw) : base;
+      const book = numVal("tuBook");
+      const total = pay + book;
+      const isQ = tuCycleValue === "quarterly";
+
+      if (!total) {
+        box.innerHTML = `<span class="hint">금액을 입력하면 1회 납부 합계와 월 환산 금액이 여기에 표시돼요.</span>`;
+        return;
+      }
+
+      const parts = [`${isQ ? "분기 1회" : "1회"} 납부 <b>${won(total)}원</b>`];
+      if (actualRaw && pay !== base) parts.push(`기준 ${won(base)}원`);
+      if (book) parts.push(`교재비 ${won(book)}원 포함`);
+
+      let html = `<div>${parts.join(" · ")}</div>`;
+      if (isQ) {
+        const start = Number(document.getElementById("tuCycleStart").value);
+        const months = [0, 1, 2].map(i => ((start - 1 + 3 * i) % 12) + 1);
+        html += `<div class="monthly">월 환산 약 ${won(Math.round(total / 3))}원</div>`;
+        html += `<div class="hint">${months.join("·")}월에 3개월씩 납부 · 교재비도 3개월로 나눠 계산</div>`;
+      } else {
+        html += `<div class="hint">매달 ${won(total)}원 납부</div>`;
+      }
+      box.innerHTML = html;
     }
 
     function openTuitionModal(kidId, tid) {
@@ -1268,12 +1587,21 @@
       document.getElementById("tuOldKid").value = tu ? ownerKid : "";
       sel.value = tu ? ownerKid : (kids.some(k => k.id === state.activeKidId) ? state.activeKidId : (kids[0] ? kids[0].id : ""));
       document.getElementById("tuName").value = tu ? tu.name : "";
-      document.getElementById("tuAmount").value = tu ? won(tu.amount) : "";
+      document.getElementById("tuAmount").value = tu && Number(tu.amount) ? won(tu.amount) : "";
+      document.getElementById("tuActual").value = tu && tu.actualAmount ? won(tu.actualAmount) : "";
+      document.getElementById("tuBook").value = tu && tu.bookFee ? won(tu.bookFee) : "";
+      document.getElementById("tuBookMemo").value = tu ? (tu.bookMemo || "") : "";
+      buildCycleStartOptions();
+      if (tu && Number(tu.cycleStart) >= 1 && Number(tu.cycleStart) <= 12) {
+        document.getElementById("tuCycleStart").value = String(Number(tu.cycleStart));
+      }
+      setTuCycle(tu ? tuCycleOf(tu) : "monthly");
       buildPayDayOptions();
       document.getElementById("tuPayDay").value = tu && tu.payDay ? String(tu.payDay) : "";
       document.getElementById("tuMethod").value = tu ? (tu.method || "") : "";
       document.getElementById("btnTuDelete").style.display = tu ? "block" : "none";
       renderTuitionSuggestions();
+      updateTuLive();
       document.getElementById("tuitionModal").classList.add("open");
     }
 
@@ -1336,13 +1664,20 @@
       const oldKid = document.getElementById("tuOldKid").value;
       const kidId = document.getElementById("tuKid").value;
       const name = document.getElementById("tuName").value.trim();
-      const amount = Number(document.getElementById("tuAmount").value.replace(/[^\d]/g, "") || 0);
+      const amount = numVal("tuAmount");
+      const actualStr = document.getElementById("tuActual").value.replace(/[^\d]/g, "");
+      const actualAmount = actualStr ? Number(actualStr) : null;
+      const bookFee = numVal("tuBook");
+      const bookMemo = document.getElementById("tuBookMemo").value.trim();
+      const cycle = tuCycleValue;
+      const cycleStart = cycle === "quarterly" ? Number(document.getElementById("tuCycleStart").value) : null;
       const payDay = document.getElementById("tuPayDay").value;
       const method = document.getElementById("tuMethod").value.trim();
 
       if (!kidId) return alert("아이를 선택해 주세요.");
       if (!name) return alert("학원 또는 과목명을 입력해 주세요.");
-      if (!amount) return alert("월 수업료를 입력해 주세요.");
+      if (!amount) return alert(cycle === "quarterly" ? "분기 수업료를 입력해 주세요." : "월 수업료를 입력해 주세요.");
+      if (actualAmount !== null && actualAmount <= 0) return alert("실제 납부 금액을 확인해 주세요.");
 
       if (!Array.isArray(state.tuitions[kidId])) state.tuitions[kidId] = [];
 
@@ -1357,7 +1692,12 @@
       state.tuitions[kidId] = state.tuitions[kidId].filter(x => x.id !== id);
       state.tuitions[kidId].push({
         id: id || ("tu_" + Date.now()),
-        name, amount, payDay, method, paid
+        name, amount,
+        actualAmount: (actualAmount && actualAmount !== amount) ? actualAmount : null,
+        bookFee: bookFee || 0,
+        bookMemo,
+        cycle, cycleStart,
+        payDay, method, paid
       });
 
       saveState();
@@ -1398,21 +1738,245 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // 수업료 금액 입력: 숫자만 남기고 쉼표 표시
-    (function bindAmountInput() {
-      const el = document.getElementById("tuAmount");
-      el.addEventListener("input", function () {
-        const d = el.value.replace(/[^\d]/g, "");
-        el.value = d ? Number(d).toLocaleString("ko-KR") : "";
+    // 금액 입력: 숫자만 남기고 쉼표 표시
+    (function bindNumberInputs() {
+      document.querySelectorAll("input.num-input").forEach(function (el) {
+        el.addEventListener("input", function () {
+          const d = el.value.replace(/[^\d]/g, "");
+          el.value = d ? Number(d).toLocaleString("ko-KR") : "";
+          updateTuLive();
+        });
       });
     })();
 
     // 수업료 모달: 아이를 바꾸면 일정 목록도 그 아이 기준으로 다시, 이름 입력에 따라 칩 선택 표시 동기화
     document.getElementById("tuKid").addEventListener("change", renderTuitionSuggestions);
     document.getElementById("tuName").addEventListener("input", syncTuitionChipSelection);
+    document.getElementById("tuCycleStart").addEventListener("change", updateTuLive);
+
+    /* ---------- 아이폰 캘린더(.ics) 내보내기: 매주 반복 + 5분 전 알림 ---------- */
+    const ICS_TZ = "Asia/Seoul";
+    const DAY_TO_BYDAY = { 월: "MO", 화: "TU", 수: "WE", 목: "TH", 금: "FR", 토: "SA", 일: "SU" };
+    const DAY_TO_JS = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
+
+    function p2(n) { return String(n).padStart(2, "0"); }
+    function icsLocalStr(d) {
+      return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+    }
+    function icsUtcNow() {
+      const d = new Date();
+      return `${d.getUTCFullYear()}${p2(d.getUTCMonth() + 1)}${p2(d.getUTCDate())}T${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${p2(d.getUTCSeconds())}Z`;
+    }
+    // iCalendar TEXT 이스케이프
+    function icsEsc(s) {
+      return String(s == null ? "" : s)
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\r?\n/g, "\\n");
+    }
+    // 75 octet 줄바꿈 (한글은 UTF-8로 여러 바이트)
+    function icsFold(line) {
+      const enc = new TextEncoder();
+      let out = "", cur = "", bytes = 0;
+      for (const ch of String(line)) {
+        const b = enc.encode(ch).length;
+        if (bytes + b > 75) { out += cur + "\r\n "; cur = ch; bytes = 1 + b; }
+        else { cur += ch; bytes += b; }
+      }
+      return out + cur;
+    }
+    // 오늘 이후로 가장 가까운 그 요일
+    function nextDateForDay(dayLabel) {
+      const target = DAY_TO_JS[dayLabel];
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      d.setDate(d.getDate() + ((target - d.getDay() + 7) % 7));
+      return d;
+    }
+    function isValidTime(t) { return /^\d{1,2}:\d{2}$/.test(String(t || "")); }
+
+    function buildIcs(includeAll) {
+      const kids = (state.kids || []).filter(k => includeAll || k.id === state.activeKidId);
+      const who = includeAll ? "전체" : kidShort((kids[0] || {}).name || "아이");
+      const L = [];
+      L.push("BEGIN:VCALENDAR");
+      L.push("VERSION:2.0");
+      L.push("PRODID:-//uri-house//academy-schedule//KO");
+      L.push("CALSCALE:GREGORIAN");
+      L.push("METHOD:PUBLISH");
+      L.push("X-WR-CALNAME:" + icsEsc("우리집 학원 · " + who));
+      L.push("X-WR-TIMEZONE:" + ICS_TZ);
+      L.push("BEGIN:VTIMEZONE");
+      L.push("TZID:" + ICS_TZ);
+      L.push("BEGIN:STANDARD");
+      L.push("DTSTART:19700101T000000");
+      L.push("TZOFFSETFROM:+0900");
+      L.push("TZOFFSETTO:+0900");
+      L.push("TZNAME:KST");
+      L.push("END:STANDARD");
+      L.push("END:VTIMEZONE");
+
+      const stamp = icsUtcNow();
+      let count = 0;
+      kids.forEach(k => {
+        (state.events[k.id] || []).forEach(e => {
+          if (!e || !e.title || !isValidTime(e.start) || !DAY_TO_BYDAY[e.day]) return;
+          const base = nextDateForDay(e.day);
+          const [sh, sm] = e.start.split(":").map(Number);
+          const start = new Date(base.getFullYear(), base.getMonth(), base.getDate(), sh, sm, 0);
+          let end = null;
+          if (isValidTime(e.end)) {
+            const [eh, em] = e.end.split(":").map(Number);
+            end = new Date(base.getFullYear(), base.getMonth(), base.getDate(), eh, em, 0);
+          }
+          if (!end || end <= start) end = new Date(start.getTime() + 30 * 60000);
+
+          const desc = [];
+          if (includeAll) desc.push("아이: " + k.name);
+          if (e.memo) desc.push(e.memo);
+          desc.push("구분: " + (CAT_LABELS[e.cat] || e.cat || ""));
+
+          L.push("BEGIN:VEVENT");
+          L.push("UID:" + e.id + "-" + k.id + "@academy-schedule.vf8g6syrwr-cyber.github.io");
+          L.push("DTSTAMP:" + stamp);
+          L.push("DTSTART;TZID=" + ICS_TZ + ":" + icsLocalStr(start));
+          L.push("DTEND;TZID=" + ICS_TZ + ":" + icsLocalStr(end));
+          L.push("RRULE:FREQ=WEEKLY;BYDAY=" + DAY_TO_BYDAY[e.day]);
+          L.push("SUMMARY:" + icsEsc(e.title));
+          L.push("DESCRIPTION:" + icsEsc(desc.join(" / ")));
+          if (e.cat) L.push("CATEGORIES:" + icsEsc(CAT_LABELS[e.cat] || e.cat));
+          L.push("TRANSP:OPAQUE");
+          L.push("BEGIN:VALARM");
+          L.push("ACTION:DISPLAY");
+          L.push("DESCRIPTION:" + icsEsc(e.title + " 5분 전"));
+          L.push("TRIGGER:-PT5M");
+          L.push("END:VALARM");
+          L.push("END:VEVENT");
+          count++;
+        });
+      });
+      L.push("END:VCALENDAR");
+      return { text: L.map(icsFold).join("\r\n") + "\r\n", count, who };
+    }
+
+    function icsFileName(includeAll) {
+      const k = (state.kids || []).find(x => x.id === state.activeKidId);
+      const tag = includeAll ? "전체" : kidShort(k ? k.name : "아이");
+      return "우리집-학원-" + String(tag).replace(/\s+/g, "") + ".ics";
+    }
+
+    function icsUrl(includeAll) {
+      const u = new URL(location.origin + location.pathname);
+      u.searchParams.set("ics", "1");
+      if (includeAll) u.searchParams.set("all", "1");
+      else u.searchParams.set("kid", state.activeKidId || "");
+      return u.toString();
+    }
+
+    // 공유 시트 → 안 되면 파일 다운로드
+    async function deliverIcs(text, filename, count) {
+      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+      let shared = false;
+      try {
+        const file = new File([blob], filename, { type: "text/calendar;charset=utf-8" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          shared = true;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return; // 사용자가 공유 시트를 닫음
+        shared = false;
+      }
+      if (!shared) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 8000);
+      }
+      showIcsResult(count, filename, shared);
+    }
+
+    function showIcsResult(count, filename, shared) {
+      const el = document.getElementById("icsStatus");
+      if (!el) return;
+      el.style.display = "block";
+      el.innerHTML = shared
+        ? `✅ ${count}개 일정을 공유 시트로 보냈어요. <b>캘린더</b>를 고르면 일정이 들어가요.`
+        : `✅ ${count}개 일정 · <b>${esc(filename)}</b> 파일을 만들어요.<br/>“캘린더에 추가”가 뜨면 <b>모두 추가</b>를 누르세요.`;
+    }
+
+    function exportIcs(includeAll) {
+      const built = buildIcs(includeAll);
+      if (!built.count) return alert("내보낼 일정이 없어요. 먼저 일정을 등록해 주세요.");
+      deliverIcs(built.text, icsFileName(includeAll), built.count);
+    }
+
+    function openIcsModal() {
+      const kid = (state.kids || []).find(k => k.id === state.activeKidId);
+      const n = allMode
+        ? (state.kids || []).reduce((s, k) => s + ((state.events[k.id] || []).length), 0)
+        : ((state.events[state.activeKidId] || []).length);
+      const who = allMode ? "전체 아이" : (kid ? kid.name : "아이");
+      document.getElementById("icsInfo").innerHTML =
+        `<span class="big">${esc(who)} · ${n}개 일정</span>` +
+        `요일마다 <b>매주 반복</b>되고 시작 <b>5분 전</b>에 알림이 울리는 일정으로 내보내요.`;
+      document.getElementById("icsStatus").style.display = "none";
+      const primary = document.getElementById("icsBtnPrimary");
+      primary.textContent = `🔔 ${allMode ? "전체 아이" : "이 아이"} 캘린더에 추가`;
+      primary.onclick = function () { exportIcs(allMode); };
+      const alt = document.getElementById("icsBtnAlt");
+      alt.textContent = allMode ? "이 아이만 내보내기" : "전체 아이 한 번에";
+      alt.onclick = function () { exportIcs(!allMode); };
+      document.getElementById("icsUrlInput").value = icsUrl(allMode);
+      document.getElementById("icsModal").classList.add("open");
+    }
+
+    function copyIcsUrl() {
+      const el = document.getElementById("icsUrlInput");
+      const btn = document.getElementById("icsCopyBtn");
+      const done = function () {
+        btn.textContent = "복사됨";
+        setTimeout(function () { btn.textContent = "복사"; }, 1500);
+      };
+      const fallback = function () {
+        el.focus();
+        el.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(done).catch(fallback);
+      } else fallback();
+    }
+
+    // ?ics=1&kid=... 로 사파리에서 바로 내려받기
+    function handleIcsParam() {
+      const p = new URLSearchParams(location.search || "");
+      if (p.get("ics") !== "1") return false;
+      const all = p.get("all") === "1";
+      const kid = p.get("kid");
+      if (all) {
+        allMode = true;
+      } else if (kid && (state.kids || []).some(k => k.id === kid)) {
+        allMode = false;
+        state.activeKidId = kid;
+      }
+      render();
+      const built = buildIcs(all);
+      if (!built.count) { alert("내보낼 일정이 없어요."); return false; }
+      deliverIcs(built.text, icsFileName(all), built.count);
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      return true;
+    }
 
     syncAddButton();
     render();
+    handleIcsParam();
   </script>
 </body>
 </html>
