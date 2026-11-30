@@ -764,7 +764,11 @@
     .ics-info b { color: var(--text); }
     .ics-info .big { display: block; margin-bottom: 3px; font-size: 15px; font-weight: 800; color: var(--text); }
     .modal > .btn { width: 100%; margin-bottom: 8px; }
+    a.btn { display: block; text-decoration: none; text-align: center; line-height: 1.25; }
+    a.ics-go { font-size: 16px; padding: 15px 13px; }
     .ics-alt { background: #EEF2FF; color: #4338CA; }
+    .ics-mini { background: #F2F4F6; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+    .btn:disabled { opacity: 0.55; }
     .ics-status {
       display: none;
       background: #E7F8EF;
@@ -983,18 +987,20 @@
   <!-- 아이폰 캘린더 .ics 내보내기 -->
   <div class="modal-backdrop" id="icsModal">
     <div class="modal">
-      <h3>🔔 아이폰 캘린더에 5분 전 알림</h3>
+      <h3 id="icsTitle">🔔 아이폰 캘린더에 5분 전 알림</h3>
       <div class="ics-info" id="icsInfo"></div>
       <div class="ics-status" id="icsStatus"></div>
+      <a class="btn btn-save ics-go" id="icsLinkPrimary" target="_blank" rel="noopener" style="display:none">📅 아이폰 캘린더에 바로 추가</a>
       <button class="btn btn-save" id="icsBtnPrimary">🔔 캘린더에 추가</button>
-      <button class="btn ics-alt" id="icsBtnAlt">다른 범위로 내보내기</button>
-      <div class="ics-url">
+      <button class="btn ics-alt" id="icsBtnAlt">파일로 저장 (.ics)</button>
+      <button class="btn ics-mini" id="icsMiniBtn" style="display:none">사파리로 안 넘어가면, 여기서 바로 추가</button>
+      <div class="ics-url" id="icsUrlRow" style="display:none">
         <input type="text" id="icsUrlInput" readonly />
         <button type="button" id="icsCopyBtn" onclick="copyIcsUrl()">복사</button>
       </div>
-      <ol class="ics-steps">
-        <li>위 주소를 <b>사파리</b>에 붙여 넣으면 이 화면이 열려요. (홈 화면 앱에서 파일이 안 열릴 때 사용)</li>
-        <li>파란 버튼을 누르고 <b>캘린더</b>를 고르거나, 내려받은 파일을 열어 <b>모두 추가</b>를 누르면 요일마다 매주 반복되는 일정이 들어가요.</li>
+      <ol class="ics-steps" id="icsSteps">
+        <li>파란 버튼을 누르면 <b>캘린더에 추가</b> 창이 떠요.</li>
+        <li>일정을 확인하고 <b>모두 추가</b>를 누르면 요일마다 매주 반복되는 일정이 들어가요.</li>
         <li>알림은 일정 시작 <b>5분 전</b>에 울려요. 캘린더 앱 → 일정 → 알림에서 확인·수정할 수 있어요.</li>
       </ol>
       <div class="modal-actions">
@@ -2020,66 +2026,184 @@
       return u.toString();
     }
 
-    // 공유 시트 → 안 되면 파일 다운로드
-    async function deliverIcs(text, filename, count) {
-      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
-      let shared = false;
-      try {
-        const file = new File([blob], filename, { type: "text/calendar;charset=utf-8" });
-        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: filename });
-          shared = true;
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") return; // 사용자가 공유 시트를 닫음
-        shared = false;
-      }
-      if (!shared) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 8000);
-      }
-      showIcsResult(count, filename, shared);
-    }
+    /* ---------- 아이폰 전달 경로 ----------
+       아이폰은 사용자가 직접 누른 순간에만 '캘린더에 추가'를 허용한다.
+       - 사파리 탭: data:text/calendar 링크를 누르면 캘린더 추가 창이 뜬다.
+       - 홈 화면 앱(standalone): 파일 내려받기·data: 이동이 막히므로, 일정 데이터를 주소에 담아
+         사파리로 넘기고(target=_blank) 넘어간 화면의 파란 버튼 한 번으로 추가한다.
+       - 홈 화면 앱의 localStorage는 사파리와 격리되어 있어 데이터는 반드시 주소로 함께 보낸다. */
+    const APP_URL = "https://vf8g6syrwr-cyber.github.io/academy-schedule/";
 
-    function showIcsResult(count, filename, shared) {
+    function isIOSDevice() {
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) return true;
+      return navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1; // iPadOS 13+
+    }
+    // 홈 화면 앱(standalone) 여부 — iOS 웹 앱은 display-mode가 fullscreen으로 잡히기도 한다
+    function isHomeScreenApp() {
+      if (window.navigator.standalone === true) return true;
+      try {
+        const qs = ["(display-mode: standalone)", "(display-mode: fullscreen)", "(display-mode: minimal-ui)"];
+        for (let i = 0; i < qs.length; i++) if (window.matchMedia(qs[i]).matches) return true;
+      } catch (e) {}
+      return false;
+    }
+    // base64url(UTF-8) — 주소 해시에 한글 일정을 싣기 위해
+    function b64urlEncode(str) {
+      const bytes = new TextEncoder().encode(String(str));
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function b64urlDecode(s) {
+      let t = String(s || "").replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+      while (t.length % 4) t += "=";
+      const bin = atob(t);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    // 이 주소로 이동하면 iOS 사파리가 '캘린더에 추가' 창을 띄운다
+    function calendarDataUrl(text) {
+      return "data:text/calendar;charset=utf-8," + encodeURIComponent(text);
+    }
+    // 홈 화면 앱 → 사파리로 넘길 주소 (일정 원문·개수·이름을 해시에 담는다)
+    function handoffUrl(built, includeAll, file) {
+      const payload = {
+        v: 1,
+        f: file || icsFileName(includeAll),
+        n: built.count,
+        w: built.who || "",
+        t: built.text
+      };
+      const q = "?ics=1" + (includeAll ? "&all=1" : "&kid=" + encodeURIComponent(state.activeKidId || ""));
+      return APP_URL + q + "#icsData=" + b64urlEncode(JSON.stringify(payload));
+    }
+    function downloadIcs(text, filename) {
+      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 8000);
+    }
+    function setIcsStatus(html) {
       const el = document.getElementById("icsStatus");
       if (!el) return;
-      el.style.display = "block";
-      el.innerHTML = shared
-        ? `✅ ${count}개 일정을 공유 시트로 보냈어요. <b>캘린더</b>를 고르면 일정이 들어가요.`
-        : `✅ ${count}개 일정 · <b>${esc(filename)}</b> 파일을 만들어요.<br/>“캘린더에 추가”가 뜨면 <b>모두 추가</b>를 누르세요.`;
+      el.innerHTML = html || "";
+      el.style.display = html ? "block" : "none";
+    }
+
+    // 환경에 맞춰 모달 버튼을 구성한다.
+    // opts: { dataMode:true }  → 홈 화면 앱에서 넘겨받은 사파리 화면(항상 data: 버튼 하나)
+    function renderIcs(built, includeAll, opts) {
+      opts = opts || {};
+      const dataMode = !!opts.dataMode;
+      const file = opts.file || icsFileName(includeAll);
+      const title = document.getElementById("icsTitle");
+      const link = document.getElementById("icsLinkPrimary");
+      const btn = document.getElementById("icsBtnPrimary");
+      const alt = document.getElementById("icsBtnAlt");
+      const mini = document.getElementById("icsMiniBtn");
+      const urlRow = document.getElementById("icsUrlRow");
+      const steps = document.getElementById("icsSteps");
+      const cnt = built.count ? ` (${built.count}개 일정)` : "";
+
+      link.style.display = "none"; link.onclick = null; link.removeAttribute("target");
+      btn.style.display = "none"; btn.disabled = false;
+      mini.style.display = "none";
+      urlRow.style.display = "none";
+      alt.style.display = "";
+
+      title.textContent = dataMode ? "📅 아이폰 캘린더에 추가" : "🔔 아이폰 캘린더에 5분 전 알림";
+      document.getElementById("icsInfo").innerHTML =
+        `<span class="big">${esc(built.who || "우리집 학원")} · ${built.count}개 일정</span>` +
+        `요일마다 <b>매주 반복</b>되고 시작 <b>5분 전</b>에 알림이 울리는 일정으로 내보내요.`;
+
+      if (!built.count) {
+        btn.style.display = "";
+        btn.disabled = true;
+        btn.textContent = "내보낼 일정이 없어요";
+        alt.style.display = "none";
+        steps.innerHTML = "<li>먼저 <b>+ 일정</b>으로 학원 일정을 등록해 주세요.</li>";
+        return;
+      }
+
+      if (dataMode || (isIOSDevice() && !isHomeScreenApp())) {
+        // 사파리: 파란 버튼 = data: 링크. 누르면 캘린더 추가 창이 바로 뜬다.
+        link.style.display = "";
+        link.removeAttribute("target");
+        link.textContent = `📅 아이폰 캘린더에 바로 추가${cnt}`;
+        link.href = calendarDataUrl(built.text);
+        alt.textContent = "파일로 저장 (.ics)";
+        alt.onclick = function () { downloadIcs(built.text, file); };
+        if (!dataMode) {
+          mini.style.display = "";
+          mini.textContent = includeAll ? "이 아이만 내보내기" : "전체 아이 한 번에";
+          mini.onclick = function () { renderIcs(buildIcs(!includeAll), !includeAll); };
+        }
+        steps.innerHTML =
+          "<li>파란 버튼을 누르면 <b>캘린더에 추가</b> 창이 떠요.</li>" +
+          "<li>일정을 확인하고 <b>모두 추가</b>를 누르세요.</li>" +
+          "<li>알림은 시작 <b>5분 전</b>에 울려요. 캘린더 앱에서 확인·수정할 수 있어요.</li>";
+        return;
+      }
+
+      if (isHomeScreenApp()) {
+        // 홈 화면 앱: 앱 안에서는 파일·data: 이동이 막혀 사파리로 넘긴다(주소에 일정 데이터 포함)
+        link.style.display = "";
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener");
+        link.textContent = `📅 사파리에서 캘린더에 추가${cnt}`;
+        const refreshHref = function () { link.href = handoffUrl(built, includeAll, file); };
+        link.onclick = refreshHref;
+        refreshHref();
+        alt.textContent = "파일로 저장 (.ics)";
+        alt.onclick = function () { downloadIcs(built.text, file); };
+        mini.style.display = "";
+        mini.textContent = "사파리로 안 넘어가면, 여기서 바로 추가";
+        mini.onclick = function () { location.href = calendarDataUrl(built.text); };
+        urlRow.style.display = "";
+        document.getElementById("icsUrlInput").value = handoffUrl(built, includeAll, file);
+        steps.innerHTML =
+          "<li>파란 버튼을 누르면 <b>사파리</b>로 넘어가요.</li>" +
+          "<li>사파리 화면에서 <b>📅 아이폰 캘린더에 바로 추가</b>를 한 번 더 누르면 캘린더 창이 떠요.</li>" +
+          "<li>알림은 시작 <b>5분 전</b>에 울려요.</li>";
+        return;
+      }
+
+      // PC·안드로이드: .ics 파일로 내려받기
+      btn.style.display = "";
+      btn.textContent = `📥 캘린더 파일(.ics) 내려받기${cnt}`;
+      btn.onclick = function () {
+        downloadIcs(built.text, file);
+        setIcsStatus(`✅ ${built.count}개 일정 · <b>${esc(file)}</b> 파일을 받았어요. 파일을 열고 <b>모두 추가</b>를 누르세요.`);
+      };
+      alt.textContent = includeAll ? "이 아이만 내보내기" : "전체 아이 한 번에";
+      alt.onclick = function () { renderIcs(buildIcs(!includeAll), !includeAll); };
+      steps.innerHTML =
+        "<li>내려받은 <b>.ics</b> 파일을 열고 <b>모두 추가</b>를 누르면 요일마다 매주 반복되는 일정이 들어가요.</li>" +
+        "<li>알림은 시작 <b>5분 전</b>에 울려요.</li>";
     }
 
     function exportIcs(includeAll) {
       const built = buildIcs(includeAll);
       if (!built.count) return alert("내보낼 일정이 없어요. 먼저 일정을 등록해 주세요.");
-      deliverIcs(built.text, icsFileName(includeAll), built.count);
+      renderIcs(built, includeAll);
+      const btn = document.getElementById("icsBtnPrimary");
+      if (btn && btn.style.display !== "none" && btn.onclick) btn.onclick();
     }
 
-    function openIcsModal() {
-      const kid = (state.kids || []).find(k => k.id === state.activeKidId);
-      const n = allMode
-        ? (state.kids || []).reduce((s, k) => s + ((state.events[k.id] || []).length), 0)
-        : ((state.events[state.activeKidId] || []).length);
-      const who = allMode ? "전체 아이" : (kid ? kid.name : "아이");
-      document.getElementById("icsInfo").innerHTML =
-        `<span class="big">${esc(who)} · ${n}개 일정</span>` +
-        `요일마다 <b>매주 반복</b>되고 시작 <b>5분 전</b>에 알림이 울리는 일정으로 내보내요.`;
-      document.getElementById("icsStatus").style.display = "none";
-      const primary = document.getElementById("icsBtnPrimary");
-      primary.textContent = `🔔 ${allMode ? "전체 아이" : "이 아이"} 캘린더에 추가`;
-      primary.onclick = function () { exportIcs(allMode); };
-      const alt = document.getElementById("icsBtnAlt");
-      alt.textContent = allMode ? "이 아이만 내보내기" : "전체 아이 한 번에";
-      alt.onclick = function () { exportIcs(!allMode); };
-      document.getElementById("icsUrlInput").value = icsUrl(allMode);
+    function openIcsModal(opts) {
+      opts = opts || {};
+      const built = opts.built || buildIcs(allMode);
+      renderIcs(built, allMode, opts);
       document.getElementById("icsModal").classList.add("open");
     }
 
@@ -2100,27 +2224,49 @@
       } else fallback();
     }
 
-    // ?ics=1&kid=... 로 사파리에서 열면 '한 번만 탭하면 추가' 화면을 보여준다
-    // (아이폰은 사용자가 탭한 순간에만 파일 전달·공유가 허용되므로 자동 다운로드 대신 버튼을 띄운다)
+    // ?ics=1#icsData=... : 홈 화면 앱에서 넘겨받은 일정으로 '한 번만 탭하면 추가' 화면을 띄운다
+    // (아이폰은 사용자가 탭한 순간에만 캘린더 전달이 허용되므로 자동 실행 대신 버튼을 띄운다)
     function handleIcsParam() {
       const p = new URLSearchParams(location.search || "");
       if (p.get("ics") !== "1") return false;
       const all = p.get("all") === "1";
       const kid = p.get("kid");
-      if (all) {
-        allMode = true;
-      } else if (kid && (state.kids || []).some(k => k.id === kid)) {
+
+      // 1) 홈 화면 앱이 넘긴 데이터가 있으면 그것을 그대로 쓴다
+      //    (홈 화면 앱과 사파리의 localStorage는 서로 격리되어 있다)
+      let payload = null;
+      const m = String(location.hash || "").match(/icsData=([^&]+)/);
+      if (m) {
+        try {
+          const dec = JSON.parse(b64urlDecode(decodeURIComponent(m[1])));
+          if (dec && typeof dec.t === "string" && dec.n > 0) payload = dec;
+        } catch (e) { payload = null; }
+      }
+      if (payload) {
+        if (all) allMode = true;
+        else if (kid && (state.kids || []).some(k => k.id === kid)) {
+          allMode = false;
+          state.activeKidId = kid;
+        }
+        render();
+        openIcsModal({
+          built: { text: payload.t, count: payload.n, who: payload.w || "" },
+          dataMode: true,
+          file: payload.f
+        });
+        setIcsStatus("아래 파란 버튼을 누르면 <b>캘린더에 추가</b> 창이 떠요.");
+        return true; // 해시를 남겨 두어 새로 고쳐도 버튼이 살아 있게 한다
+      }
+
+      // 2) 예전 방식(?ics=1&kid=...) — 이 기기에 저장된 일정으로 안내 화면
+      if (all) allMode = true;
+      else if (kid && (state.kids || []).some(k => k.id === kid)) {
         allMode = false;
         state.activeKidId = kid;
       }
       render();
       openIcsModal();
-      const built = buildIcs(all);
-      const status = document.getElementById("icsStatus");
-      status.style.display = "block";
-      status.innerHTML = built.count
-        ? `📄 <b>${esc(icsFileName(all))}</b> 파일이 준비됐어요.<br/>아래 파란 버튼을 누르면 캘린더에 넣을 수 있어요.`
-        : `등록된 일정이 없어 내보낼 파일이 없어요.`;
+      setIcsStatus(`📄 <b>${esc(icsFileName(all))}</b> 파일이 준비됐어요.<br/>아래 파란 버튼을 누르면 캘린더에 넣을 수 있어요.`);
       try { history.replaceState(null, "", location.pathname); } catch (e) {}
       return true;
     }
