@@ -95,6 +95,26 @@
       background: #191F28;
       color: #FFF;
     }
+    .kid-chip .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--kc, #8B95A1);
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+    .kid-chip.all-chip {
+      background: #FFF1E6;
+      color: #C2410C;
+    }
+    .kid-chip.all-chip.active { background: #F97316; color: #FFF; }
+
+    /* 아이 구분 색 */
+    .kt0 { --kc: #1B64DA; --kb: #EBF4FF; }
+    .kt1 { --kc: #C2410C; --kb: #FFEDE3; }
+    .kt2 { --kc: #047857; --kb: #E7F8EF; }
+    .kt3 { --kc: #7C3AED; --kb: #F3EAFE; }
     .view-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -171,7 +191,27 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .summary-banner .left { font-size: 14px; font-weight: 600; }
-    .summary-banner .right { font-size: 12px; color: var(--sub); }
+    .summary-banner .right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      margin-left: 10px;
+    }
+    .summary-banner .right .range { font-size: 12px; color: var(--sub); white-space: nowrap; }
+    .copy-btn {
+      border: none;
+      background: var(--primary-soft);
+      color: #1B64DA;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .copy-btn:active { transform: scale(0.96); }
 
     /* Timeline */
     .timeline {
@@ -228,6 +268,15 @@
       color: var(--sub);
       margin-top: 3px;
     }
+    .kid-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--kb);
+      color: var(--kc);
+      white-space: nowrap;
+    }
 
     /* Category colors */
     .cat-school { border-left-color: #3182F6; }
@@ -276,6 +325,7 @@
       cursor: pointer;
     }
     .mini-item strong { display: block; font-size: 10px; opacity: 0.8; }
+    .mini-kid { font-size: 9.5px; font-weight: 800; color: var(--kc); display: block; }
     .mini-school { background: #EBF4FF; color: #1B64DA; }
     .mini-academy { background: #EEF2FF; color: #3730A3; }
     .mini-art { background: #FCE7F3; color: #9D174D; }
@@ -329,6 +379,49 @@
       background: #FAFAFB;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* 요일 다중 선택 칩 */
+    .day-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .day-chip {
+      border: 1.5px solid var(--border);
+      background: #FAFAFB;
+      color: var(--sub);
+      border-radius: 10px;
+      width: 34px;
+      padding: 9px 0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .day-chip.on {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #1B64DA;
+    }
+    .weekday-quick {
+      border: 1.5px dashed var(--border);
+      background: #FFF;
+      color: var(--sub);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .weekday-quick.on {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #1B64DA;
+    }
     .modal-actions {
       display: flex;
       gap: 8px;
@@ -371,29 +464,32 @@
     <div class="modal">
       <h3 id="modalTitle">일정 추가</h3>
       <input type="hidden" id="evId" />
-      <div class="row-2">
-        <div class="form-group">
-          <label>요일</label>
-          <select id="evDay">
-            <option value="월">월요일</option>
-            <option value="화">화요일</option>
-            <option value="수">수요일</option>
-            <option value="목">목요일</option>
-            <option value="금">금요일</option>
-            <option value="토">토요일</option>
-            <option value="일">일요일</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>구분</label>
-          <select id="evCat">
-            <option value="school">🏫 학교·하교</option>
-            <option value="academy">📚 학원·학습</option>
-            <option value="art">🎹 예체능(피아노·미술)</option>
-            <option value="sport">⚽ 방과후·운동</option>
-            <option value="pickup">💛 이모·픽업·하원</option>
-          </select>
-        </div>
+      <div class="form-group" id="evKidGroup" style="display:none">
+        <label>아이</label>
+        <select id="evKid"></select>
+      </div>
+      <div class="form-group" id="evDayGroup">
+        <label id="evDayLabel">요일</label>
+        <select id="evDay">
+          <option value="월">월요일</option>
+          <option value="화">화요일</option>
+          <option value="수">수요일</option>
+          <option value="목">목요일</option>
+          <option value="금">금요일</option>
+          <option value="토">토요일</option>
+          <option value="일">일요일</option>
+        </select>
+        <div class="day-chips" id="evDayChips" style="display:none"></div>
+      </div>
+      <div class="form-group">
+        <label>구분</label>
+        <select id="evCat">
+          <option value="school">🏫 학교·하교</option>
+          <option value="academy">📚 학원·학습</option>
+          <option value="art">🎹 예체능(피아노·미술)</option>
+          <option value="sport">⚽ 방과후·운동</option>
+          <option value="pickup">💛 이모·픽업·하원</option>
+        </select>
       </div>
       <div class="row-2">
         <div class="form-group">
@@ -492,6 +588,9 @@
     const todayLabel = DAYS[(jsDay + 6) % 7];
     let selectedDay = todayLabel;
     let currentView = "day";
+    let newEventDays = [];
+    let allMode = false;        // 전체(함께) 보기 — 저장하지 않는 화면 모드
+    let modalKidId = null;      // 모달이 대상으로 하는 아이
 
     function loadState() {
       try {
@@ -513,9 +612,22 @@
     }
 
     function selectKid(id) {
-      state.activeKidId = id;
-      saveState();
+      if (id === "all") {
+        allMode = true;
+      } else {
+        allMode = false;
+        state.activeKidId = id;
+        saveState();
+      }
       render();
+    }
+
+    function kidShort(name) {
+      return ((name || "").split("(")[0] || "").trim() || (name || "");
+    }
+
+    function kidColor(idx) {
+      return "kt" + ((idx >= 0 ? idx : 0) % 4);
     }
 
     function selectDay(d) {
@@ -532,14 +644,28 @@
     }
 
     function render() {
-      // Kid tabs
+      const kids = state.kids || [];
+
+      // Kid tabs (전체 칩을 맨 앞에)
       const kidTabs = document.getElementById("kidTabs");
-      kidTabs.innerHTML = state.kids.map(k =>
-        `<button class="kid-chip ${k.id === state.activeKidId ? 'active' : ''}" onclick="selectKid('${k.id}')">${k.name}</button>`
-      ).join("");
+      kidTabs.innerHTML =
+        `<button class="kid-chip all-chip ${allMode ? 'active' : ''}" onclick="selectKid('all')">전체 (함께)</button>` +
+        kids.map((k, ki) =>
+          `<button class="kid-chip ${kidColor(ki)} ${(!allMode && k.id === state.activeKidId) ? 'active' : ''}" onclick="selectKid('${k.id}')"><i class="dot"></i>${k.name}</button>`
+        ).join("");
 
       const main = document.getElementById("appMain");
-      const events = (state.events[state.activeKidId] || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+
+      // 전체 모드면 모든 아이 일정을 합친다
+      const events = [];
+      kids.forEach((k, ki) => {
+        if (allMode || k.id === state.activeKidId) {
+          (state.events[k.id] || []).forEach(e => {
+            events.push(Object.assign({}, e, { _kidId: k.id, _kidIdx: ki, _kidName: k.name }));
+          });
+        }
+      });
+      events.sort((a, b) => a.start.localeCompare(b.start) || (a._kidIdx - b._kidIdx));
 
       if (currentView === "day") {
         const dayEvents = events.filter(e => e.day === selectedDay);
@@ -552,19 +678,23 @@
         const summary = dayEvents.length
           ? `<div class="summary-banner">
               <div class="left">${selectedDay}요일 일정 ${dayEvents.length}개</div>
-              <div class="right">${fmtTime(firstEv.start)} ~ ${fmtTime(lastEv.end || lastEv.start)}</div>
+              <div class="right">
+                <span class="range">${fmtTime(firstEv.start)} ~ ${fmtTime(lastEv.end || lastEv.start)}</span>
+                ${allMode ? "" : `<button class="copy-btn" onclick="copyDayToWeekdays()">월~금 전체 복사</button>`}
+              </div>
             </div>`
           : "";
 
         const list = dayEvents.length
           ? `<div class="timeline">${dayEvents.map(e => `
-              <div class="event-card cat-${e.cat}" onclick="openEventModal('${e.id}')">
+              <div class="event-card cat-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
                 <div class="event-time">
                   ${e.start}
                   ${e.end ? `<span>~ ${e.end}</span>` : ""}
                 </div>
                 <div class="event-body">
                   <div class="event-top">
+                    ${allMode ? `<span class="kid-tag ${kidColor(e._kidIdx)}">${kidShort(e._kidName)}</span>` : ""}
                     <span class="badge">${CAT_LABELS[e.cat]}</span>
                   </div>
                   <div class="event-title">${e.title}</div>
@@ -582,7 +712,8 @@
             <div class="week-col">
               <div class="week-col-head ${d === todayLabel ? 'today' : ''}">${d}</div>
               ${list.map(e => `
-                <div class="mini-item mini-${e.cat}" onclick="openEventModal('${e.id}')">
+                <div class="mini-item mini-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
+                  ${allMode ? `<span class="mini-kid ${kidColor(e._kidIdx)}">[${kidShort(e._kidName)}]</span>` : ""}
                   <strong>${e.start}</strong>
                   ${e.title}
                 </div>
@@ -594,12 +725,15 @@
       }
     }
 
-    function openEventModal(id) {
-      const events = state.events[state.activeKidId] || [];
+    function openEventModal(id, kidId) {
+      const targetKid = kidId || state.activeKidId;
+      modalKidId = targetKid;
+      const events = state.events[targetKid] || [];
       const ev = id ? events.find(x => x.id === id) : null;
       document.getElementById("modalTitle").textContent = ev ? "일정 수정" : "새 일정 추가";
       document.getElementById("evId").value = ev ? ev.id : "";
-      document.getElementById("evDay").value = ev ? ev.day : selectedDay;
+      setupKidPicker(ev ? targetKid : null);
+      setupDayPicker(ev);
       document.getElementById("evCat").value = ev ? ev.cat : "academy";
       document.getElementById("evStart").value = ev ? ev.start : "14:00";
       document.getElementById("evEnd").value = ev ? (ev.end || "") : "";
@@ -609,37 +743,143 @@
       document.getElementById("eventModal").classList.add("open");
     }
 
+    // 전체(함께) 모드에서만 모달 안에 아이 선택을 보여줍니다
+    function setupKidPicker(fixedKidId) {
+      const group = document.getElementById("evKidGroup");
+      const sel = document.getElementById("evKid");
+      if (!allMode) {
+        group.style.display = "none";
+        sel.innerHTML = "";
+        return;
+      }
+      const kids = state.kids || [];
+      group.style.display = "block";
+      sel.innerHTML = kids.map(k => `<option value="${k.id}">${k.name}</option>`).join("");
+      const fallback = kids.some(k => k.id === state.activeKidId) ? state.activeKidId : (kids[0] ? kids[0].id : "");
+      sel.value = fixedKidId || fallback;
+      sel.disabled = !!fixedKidId;
+    }
+
+    function modalTargetKidId() {
+      const group = document.getElementById("evKidGroup");
+      if (allMode && group.style.display !== "none") return document.getElementById("evKid").value;
+      return modalKidId;
+    }
+
+    // 수정 모드: 단일 요일 select / 새 일정 모드: 다중 요일 칩
+    function setupDayPicker(ev) {
+      const sel = document.getElementById("evDay");
+      const chips = document.getElementById("evDayChips");
+      const label = document.getElementById("evDayLabel");
+      if (ev) {
+        sel.value = ev.day;
+        sel.style.display = "block";
+        chips.style.display = "none";
+        label.textContent = "요일";
+      } else {
+        newEventDays = [selectedDay];
+        sel.style.display = "none";
+        chips.style.display = "flex";
+        label.textContent = "요일 (여러 요일을 한 번에 선택할 수 있어요)";
+        renderDayChips();
+      }
+    }
+
+    function renderDayChips() {
+      const allWeekdays = ["월", "화", "수", "목", "금"].every(d => newEventDays.includes(d));
+      document.getElementById("evDayChips").innerHTML =
+        DAYS.map(d =>
+          `<button type="button" class="day-chip ${newEventDays.includes(d) ? 'on' : ''}" onclick="toggleNewDay('${d}')">${d}</button>`
+        ).join("") +
+        `<button type="button" class="weekday-quick ${allWeekdays ? 'on' : ''}" onclick="toggleWeekdays()">평일(월~금)</button>`;
+    }
+
+    function toggleNewDay(d) {
+      if (newEventDays.includes(d)) newEventDays = newEventDays.filter(x => x !== d);
+      else newEventDays = DAYS.filter(x => x === d || newEventDays.includes(x));
+      renderDayChips();
+    }
+
+    function toggleWeekdays() {
+      const weekdays = ["월", "화", "수", "목", "금"];
+      const allOn = weekdays.every(d => newEventDays.includes(d));
+      if (allOn) newEventDays = newEventDays.filter(d => !weekdays.includes(d));
+      else newEventDays = DAYS.filter(d => weekdays.includes(d) || newEventDays.includes(d));
+      renderDayChips();
+    }
+
     function saveEvent() {
       const id = document.getElementById("evId").value;
       const title = document.getElementById("evTitle").value.trim();
       const start = document.getElementById("evStart").value;
       if (!title || !start) return alert("시간과 일정 이름을 입력해 주세요.");
 
-      const obj = {
-        id: id || ("ev_" + Date.now()),
-        day: document.getElementById("evDay").value,
-        cat: document.getElementById("evCat").value,
-        start,
-        end: document.getElementById("evEnd").value,
-        title,
-        memo: document.getElementById("evMemo").value.trim()
-      };
+      const cat = document.getElementById("evCat").value;
+      const end = document.getElementById("evEnd").value;
+      const memo = document.getElementById("evMemo").value.trim();
 
-      if (!state.events[state.activeKidId]) state.events[state.activeKidId] = [];
-      const list = state.events[state.activeKidId];
-      const idx = list.findIndex(x => x.id === obj.id);
-      if (idx >= 0) list[idx] = obj;
-      else list.push(obj);
+      const targetKidId = modalTargetKidId();
+      if (!state.events[targetKidId]) state.events[targetKidId] = [];
+      const list = state.events[targetKidId];
 
-      selectedDay = obj.day;
+      if (id) {
+        // 수정: 기존 일정 하나만 변경 (단일 요일)
+        const obj = {
+          id,
+          day: document.getElementById("evDay").value,
+          cat, start, end, title, memo
+        };
+        const idx = list.findIndex(x => x.id === id);
+        if (idx >= 0) list[idx] = obj;
+        else list.push(obj);
+        selectedDay = obj.day;
+      } else {
+        // 새 일정: 선택한 요일마다 하나씩 새 id로 등록
+        const days = DAYS.filter(d => newEventDays.includes(d));
+        if (!days.length) return alert("요일을 하나 이상 선택해 주세요.");
+        const stamp = Date.now();
+        days.forEach((d, i) => {
+          list.push({ id: `ev_${stamp}_${i}`, day: d, cat, start, end, title, memo });
+        });
+        selectedDay = days[0];
+      }
+
       saveState();
       closeModal("eventModal");
       render();
     }
 
+    // 현재 선택한 요일의 일정을 월~금 전체에 복사 (토·일은 유지)
+    function copyDayToWeekdays() {
+      if (allMode) return; // 특정 아이 탭에서만 복사
+      const kidId = state.activeKidId;
+      if (!state.events[kidId]) state.events[kidId] = [];
+      const list = state.events[kidId];
+      const dayEvents = list.filter(e => e.day === selectedDay);
+      if (!dayEvents.length) return;
+
+      const ok = confirm(`${selectedDay}요일 일정(${dayEvents.length}개)을 월~금 모든 요일에 복사할까요?\n(다른 평일 기존 일정은 이 일정으로 덮어씁니다)`);
+      if (!ok) return;
+
+      const weekdays = ["월", "화", "수", "목", "금"];
+      const kept = list.filter(e => !weekdays.includes(e.day));
+      const stamp = Date.now();
+      const copied = [];
+      weekdays.forEach((d, di) => {
+        dayEvents.forEach((e, ei) => {
+          copied.push({ ...e, id: `ev_${stamp}_${di}_${ei}`, day: d });
+        });
+      });
+
+      state.events[kidId] = kept.concat(copied);
+      saveState();
+      render();
+    }
+
     function deleteEvent() {
       const id = document.getElementById("evId").value;
-      state.events[state.activeKidId] = (state.events[state.activeKidId] || []).filter(x => x.id !== id);
+      const targetKidId = modalTargetKidId();
+      state.events[targetKidId] = (state.events[targetKidId] || []).filter(x => x.id !== id);
       saveState();
       closeModal("eventModal");
       render();
@@ -657,6 +897,7 @@
       state.kids.push({ id, name });
       state.events[id] = [];
       state.activeKidId = id;
+      allMode = false;
       saveState();
       closeModal("kidModal");
       render();
