@@ -395,6 +395,54 @@
       font-weight: 800;
     }
 
+    /* 일정 색상 팔레트 */
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+    .color-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: var(--c, #E5E8EB);
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07);
+      font-family: inherit;
+    }
+    .color-dot:active { transform: scale(0.94); }
+    .color-dot.on { border-color: #191F28; }
+    .color-dot.on::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 15px;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.28);
+    }
+    .color-dot.auto {
+      background: linear-gradient(135deg, #EBF4FF 0%, #EEF2FF 45%, #FCE7F3 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .color-dot.auto .dot-txt {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #6B7684;
+      letter-spacing: -0.3px;
+    }
+    .color-dot.auto.on::after { content: none; }
+    .color-dot.auto.on .dot-txt { color: #191F28; }
+
     .empty-state {
       text-align: center;
       padding: 46px 20px;
@@ -825,6 +873,10 @@
         <input type="text" id="evTitle" placeholder="예: 피아노, 영어학원, 이모 만나기" />
       </div>
       <div class="form-group">
+        <label>색상 <span class="lbl-hint">비우면 구분 색으로 자동 지정</span></label>
+        <div class="color-palette" id="evColorPalette"></div>
+      </div>
+      <div class="form-group">
         <label>메모 (준비물, 장소 등)</label>
         <input type="text" id="evMemo" placeholder="예: 실내화 챙기기, 학원 셔틀" />
       </div>
@@ -962,6 +1014,18 @@
       pickup: "이모·하원"
     };
 
+    // 일정에 직접 지정할 수 있는 색 (비우면 구분(cat) 색으로 자동)
+    const EVENT_COLORS = [
+      { hex: "#3182F6", name: "파랑" },
+      { hex: "#4F46E5", name: "인디고" },
+      { hex: "#EC4899", name: "핑크" },
+      { hex: "#10B981", name: "초록" },
+      { hex: "#F59E0B", name: "주황" },
+      { hex: "#8B5CF6", name: "보라" },
+      { hex: "#F43F5E", name: "코랄" },
+      { hex: "#06B6D4", name: "청록" }
+    ];
+
     const DEFAULT_DATA = {
       activeKidId: "kid1",
       kids: [
@@ -1011,6 +1075,7 @@
     let selectedDay = todayLabel;
     let currentView = "day";
     let newEventDays = [];
+    let newEventColor = "";   // 일정 색상 ("" = 구분 색 자동)
     let allMode = false;        // 전체(함께) 보기 — 저장하지 않는 화면 모드
     let modalKidId = null;      // 모달이 대상으로 하는 아이
 
@@ -1166,6 +1231,29 @@
         .replace(/'/g, "&#39;");
     }
 
+    /* ---------- 일정 색상 도우미 ---------- */
+    function isHexColor(c) {
+      return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c.trim());
+    }
+    function hexToRgb(hex) {
+      const h = String(hex).replace("#", "");
+      return [
+        parseInt(h.slice(0, 2), 16),
+        parseInt(h.slice(2, 4), 16),
+        parseInt(h.slice(4, 6), 16)
+      ];
+    }
+    // 같은 색의 옅은 배경
+    function evTint(hex, a) {
+      const [r, g, b] = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+    // 같은 색을 글자로 쓸 때 살짝 진하게
+    function evInk(hex) {
+      const [r, g, b] = hexToRgb(hex).map(v => Math.round(v * 0.72));
+      return `rgb(${r},${g},${b})`;
+    }
+
     function render() {
       const kids = state.kids || [];
 
@@ -1209,8 +1297,12 @@
           : "";
 
         const list = dayEvents.length
-          ? `<div class="timeline">${dayEvents.map(e => `
-              <div class="event-card cat-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
+          ? `<div class="timeline">${dayEvents.map(e => {
+              const hasC = isHexColor(e.color);
+              const cardStyle = hasC ? ` style="border-left-color:${e.color}"` : "";
+              const badgeStyle = hasC ? ` style="background:${evTint(e.color, 0.15)};color:${evInk(e.color)}"` : "";
+              return `
+              <div class="event-card cat-${e.cat}"${cardStyle} onclick="openEventModal('${e.id}','${e._kidId}')">
                 <div class="event-time">
                   ${e.start}
                   ${e.end ? `<span class="end-time">~ ${e.end}</span>` : ""}
@@ -1218,13 +1310,14 @@
                 <div class="event-body">
                   <div class="event-top">
                     ${allMode ? `<span class="kid-tag ${kidColor(e._kidIdx)}">${kidShort(e._kidName)}</span>` : ""}
-                    <span class="badge">${CAT_LABELS[e.cat]}</span>
+                    <span class="badge"${badgeStyle}>${CAT_LABELS[e.cat]}</span>
                   </div>
                   <div class="event-title">${e.title}</div>
                   ${e.memo ? `<div class="event-memo">${e.memo}</div>` : ""}
                 </div>
               </div>
-            `).join("")}</div>`
+            `;
+            }).join("")}</div>`
           : `<div class="empty-state">${selectedDay}요일은 등록된 일정이 없어요.<br/>오른쪽 위 <b>+ 일정</b>으로 추가해 보세요!</div>`;
 
         main.innerHTML = dayBar + summary + list;
@@ -1232,12 +1325,16 @@
       }
 
       if (currentView === "week") {
-        const miniItem = (e) => `
-          <div class="mini-item mini-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
+        const miniItem = (e) => {
+          const hasC = isHexColor(e.color);
+          const style = hasC ? ` style="background:${evTint(e.color, 0.16)};color:${evInk(e.color)}"` : "";
+          return `
+          <div class="mini-item mini-${e.cat}"${style} onclick="openEventModal('${e.id}','${e._kidId}')">
             ${allMode ? `<span class="mini-kid ${kidColor(e._kidIdx)}">[${kidShort(e._kidName)}]</span>` : ""}
             <strong>${e.start}${e.end ? `<span class="end-time">~${e.end}</span>` : ""}</strong>
             ${esc(e.title)}
           </div>`;
+        };
 
         const weekCols = WEEKDAYS.map(d => {
           const list = events.filter(e => e.day === d);
@@ -1382,6 +1479,8 @@
       document.getElementById("evId").value = ev ? ev.id : "";
       setupKidPicker(ev ? targetKid : null);
       setupDayPicker(ev);
+      newEventColor = ev && isHexColor(ev.color) ? ev.color : "";
+      renderEventPalette();
       document.getElementById("evCat").value = ev ? ev.cat : "academy";
       document.getElementById("evStart").value = ev ? ev.start : "14:00";
       document.getElementById("evEnd").value = ev ? (ev.end || "") : "";
@@ -1448,6 +1547,22 @@
       renderDayChips();
     }
 
+    /* ---------- 일정 색상 팔레트 ---------- */
+    function renderEventPalette() {
+      const box = document.getElementById("evColorPalette");
+      if (!box) return;
+      const dots = EVENT_COLORS.map(c =>
+        `<button type="button" class="color-dot ${newEventColor === c.hex ? 'on' : ''}" style="--c:${c.hex}" title="${c.name}" aria-label="색상 ${c.name}" onclick="pickEventColor('${c.hex}')"></button>`
+      ).join("");
+      box.innerHTML =
+        `<button type="button" class="color-dot auto ${!newEventColor ? 'on' : ''}" title="기본 (구분 색 자동)" aria-label="색상 자동" onclick="pickEventColor('')"><span class="dot-txt">자동</span></button>` + dots;
+    }
+
+    function pickEventColor(hex) {
+      newEventColor = isHexColor(hex) ? hex.trim() : "";
+      renderEventPalette();
+    }
+
     function toggleWeekdays() {
       const allOn = WEEKDAYS.every(d => newEventDays.includes(d));
       if (allOn) newEventDays = newEventDays.filter(d => !WEEKDAYS.includes(d));
@@ -1464,6 +1579,7 @@
       const cat = document.getElementById("evCat").value;
       const end = document.getElementById("evEnd").value;
       const memo = document.getElementById("evMemo").value.trim();
+      const color = isHexColor(newEventColor) ? newEventColor : null;
 
       const targetKidId = modalTargetKidId();
       if (!state.events[targetKidId]) state.events[targetKidId] = [];
@@ -1474,7 +1590,7 @@
         const obj = {
           id,
           day: document.getElementById("evDay").value,
-          cat, start, end, title, memo
+          cat, start, end, title, memo, color
         };
         const idx = list.findIndex(x => x.id === id);
         if (idx >= 0) list[idx] = obj;
@@ -1486,7 +1602,7 @@
         if (!days.length) return alert("요일을 하나 이상 선택해 주세요.");
         const stamp = Date.now();
         days.forEach((d, i) => {
-          list.push({ id: `ev_${stamp}_${i}`, day: d, cat, start, end, title, memo });
+          list.push({ id: `ev_${stamp}_${i}`, day: d, cat, start, end, title, memo, color });
         });
         selectedDay = days[0];
       }
