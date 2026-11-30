@@ -298,65 +298,101 @@
     .cat-pickup { border-left-color: #F59E0B; }
     .cat-pickup .badge { background: #FEF3C7; color: #B45309; }
 
-    /* Weekly grid */
+    /* Weekly grid — 월~일이 한 화면에 들어오도록 콤팩트 */
     .week-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
     }
     .weekend-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 5px;
+      margin-top: 5px;
     }
     .week-col {
       background: #FFF;
-      border-radius: 12px;
-      padding: 8px 5px;
+      border-radius: 10px;
+      padding: 8px 4px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-      min-height: 112px;
+      min-width: 0;
     }
-    .week-col.weekend { min-height: 62px; }
+    .week-col.weekend { min-height: 0; }
     .week-col-head {
       text-align: center;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding-bottom: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      padding-bottom: 4px;
       margin-bottom: 6px;
       border-bottom: 1px solid var(--border);
     }
     .week-col-head.weekend { color: var(--sub); }
     .week-col-head.today { color: var(--primary); }
     .mini-item {
-      border-radius: 8px;
-      padding: 5px 5px;
+      border-radius: 7px;
+      padding: 5px 4px;
       margin-bottom: 5px;
-      font-size: 10.5px;
-      line-height: 1.25;
+      font-size: 11.5px;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
       cursor: pointer;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
+    .mini-item:last-child { margin-bottom: 0; }
     .mini-item strong {
       display: block;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: -0.3px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-bottom: 2px;
       opacity: 0.95;
-      margin-bottom: 1px;
     }
-    .mini-kid { font-size: 9.5px; font-weight: 800; color: var(--kc); display: block; }
+    .mini-item strong .end-time {
+      display: block;
+      font-weight: 700;
+      opacity: 0.75;
+    }
+    .mini-kid { font-size: 9.5px; font-weight: 800; color: var(--kc); display: block; line-height: 1.15; }
     .mini-school { background: #EBF4FF; color: #1B64DA; }
     .mini-academy { background: #EEF2FF; color: #3730A3; }
     .mini-art { background: #FCE7F3; color: #9D174D; }
     .mini-sport { background: #D1FAE5; color: #065F46; }
     .mini-pickup { background: #FEF3C7; color: #92400E; }
     .week-empty {
-      font-size: 10.5px;
+      font-size: 9.5px;
       color: #B0B8C1;
       text-align: center;
-      padding: 6px 0;
+      padding: 4px 0;
+    }
+    /* 수업료 모달: 일정에서 이름 선택 */
+    .suggest-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .suggest-chip {
+      border: 1.5px solid var(--border);
+      background: #FAFAFB;
+      color: var(--sub);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: -0.2px;
+    }
+    .suggest-chip:active { transform: scale(0.97); }
+    .suggest-chip.on {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #1B64DA;
+      font-weight: 800;
     }
 
     .empty-state {
@@ -686,6 +722,10 @@
         <label>아이</label>
         <select id="tuKid"></select>
       </div>
+      <div class="form-group" style="margin-bottom:8px">
+        <label>일정에서 가져오기 <span style="font-weight:500;color:var(--muted)">(등록된 학원·과목을 탭하면 아래에 채워져요)</span></label>
+        <div class="suggest-chips" id="tuSuggestChips"></div>
+      </div>
       <div class="form-group">
         <label>학원 / 과목명</label>
         <input type="text" id="tuName" placeholder="예: 영어학원, 피아노, 태권도" />
@@ -869,6 +909,15 @@
       return x.getFullYear() + "년 " + (x.getMonth() + 1) + "월";
     }
 
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function render() {
       const kids = state.kids || [];
 
@@ -938,8 +987,8 @@
         const miniItem = (e) => `
           <div class="mini-item mini-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
             ${allMode ? `<span class="mini-kid ${kidColor(e._kidIdx)}">[${kidShort(e._kidName)}]</span>` : ""}
-            <strong>${e.start}${e.end ? "~" + e.end : ""}</strong>
-            ${e.title}
+            <strong>${e.start}${e.end ? `<span class="end-time">~${e.end}</span>` : ""}</strong>
+            ${esc(e.title)}
           </div>`;
 
         const weekCols = WEEKDAYS.map(d => {
@@ -1224,7 +1273,62 @@
       document.getElementById("tuPayDay").value = tu && tu.payDay ? String(tu.payDay) : "";
       document.getElementById("tuMethod").value = tu ? (tu.method || "") : "";
       document.getElementById("btnTuDelete").style.display = tu ? "block" : "none";
+      renderTuitionSuggestions();
       document.getElementById("tuitionModal").classList.add("open");
+    }
+
+    /* 수업료 모달: 등록된 일정 이름을 탭해서 채우는 칩 */
+    // 학원·예체능·방과후가 먼저, 학교·하교·픽업은 뒤로
+    const TU_CAT_PRIORITY = { academy: 0, art: 0, sport: 0, school: 1, pickup: 1 };
+
+    function tuitionSuggestions(kidId) {
+      const list = (state.events && state.events[kidId]) || [];
+      const seen = new Set();
+      const uniq = [];
+      list.forEach(e => {
+        const name = (e.title || "").trim();
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        uniq.push({ name, cat: e.cat || "" });
+      });
+      // Array.prototype.sort는 안정 정렬이라 같은 순위 안에서는 일정 등록 순서를 유지한다
+      return uniq
+        .sort((a, b) => {
+          const pa = a.cat in TU_CAT_PRIORITY ? TU_CAT_PRIORITY[a.cat] : 2;
+          const pb = b.cat in TU_CAT_PRIORITY ? TU_CAT_PRIORITY[b.cat] : 2;
+          return pa - pb;
+        })
+        .map(x => x.name);
+    }
+
+    function renderTuitionSuggestions() {
+      const box = document.getElementById("tuSuggestChips");
+      if (!box) return;
+      const kidId = document.getElementById("tuKid").value;
+      const names = tuitionSuggestions(kidId);
+      const cur = document.getElementById("tuName").value.trim();
+      if (!names.length) {
+        box.innerHTML = `<span class="week-empty">이 아이에게 등록된 일정이 없어요. 직접 입력해 주세요.</span>`;
+        return;
+      }
+      box.innerHTML = names.map(n =>
+        `<button type="button" class="suggest-chip ${n === cur ? 'on' : ''}" data-name="${esc(n)}" onclick="pickTuitionName(this)">${esc(n)}</button>`
+      ).join("");
+    }
+
+    function pickTuitionName(btn) {
+      const input = document.getElementById("tuName");
+      input.value = btn.dataset.name || btn.textContent;
+      document.querySelectorAll("#tuSuggestChips .suggest-chip").forEach(c => {
+        c.classList.toggle("on", c === btn);
+      });
+    }
+
+    function syncTuitionChipSelection() {
+      const cur = document.getElementById("tuName").value.trim();
+      document.querySelectorAll("#tuSuggestChips .suggest-chip").forEach(c => {
+        c.classList.toggle("on", (c.dataset.name || "") === cur);
+      });
     }
 
     function saveTuition() {
@@ -1302,6 +1406,10 @@
         el.value = d ? Number(d).toLocaleString("ko-KR") : "";
       });
     })();
+
+    // 수업료 모달: 아이를 바꾸면 일정 목록도 그 아이 기준으로 다시, 이름 입력에 따라 칩 선택 표시 동기화
+    document.getElementById("tuKid").addEventListener("change", renderTuitionSuggestions);
+    document.getElementById("tuName").addEventListener("input", syncTuitionChipSelection);
 
     syncAddButton();
     render();
