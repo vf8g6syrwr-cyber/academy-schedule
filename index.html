@@ -117,7 +117,7 @@
     .kt3 { --kc: #7C3AED; --kb: #F3EAFE; }
     .view-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       background: #E5E8EB;
       padding: 3px;
       border-radius: 11px;
@@ -234,16 +234,20 @@
     .event-card:active { transform: scale(0.985); }
     .event-time {
       min-width: 58px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .event-time span.end-time {
+      display: block;
+      margin-top: 2px;
       font-size: 13px;
       font-weight: 700;
-      color: var(--text);
-      line-height: 1.35;
-    }
-    .event-time span {
-      display: block;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
+      color: #4E5968;
+      letter-spacing: -0.2px;
     }
     .event-body { flex: 1; min-width: 0; }
     .event-top {
@@ -300,13 +304,20 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
     }
+    .weekend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
     .week-col {
       background: #FFF;
       border-radius: 12px;
       padding: 8px 5px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-      min-height: 280px;
+      min-height: 112px;
     }
+    .week-col.weekend { min-height: 62px; }
     .week-col-head {
       text-align: center;
       font-size: 12.5px;
@@ -315,6 +326,7 @@
       margin-bottom: 6px;
       border-bottom: 1px solid var(--border);
     }
+    .week-col-head.weekend { color: var(--sub); }
     .week-col-head.today { color: var(--primary); }
     .mini-item {
       border-radius: 8px;
@@ -324,13 +336,28 @@
       line-height: 1.25;
       cursor: pointer;
     }
-    .mini-item strong { display: block; font-size: 10px; opacity: 0.8; }
+    .mini-item strong {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.95;
+      margin-bottom: 1px;
+    }
     .mini-kid { font-size: 9.5px; font-weight: 800; color: var(--kc); display: block; }
     .mini-school { background: #EBF4FF; color: #1B64DA; }
     .mini-academy { background: #EEF2FF; color: #3730A3; }
     .mini-art { background: #FCE7F3; color: #9D174D; }
     .mini-sport { background: #D1FAE5; color: #065F46; }
     .mini-pickup { background: #FEF3C7; color: #92400E; }
+    .week-empty {
+      font-size: 10.5px;
+      color: #B0B8C1;
+      text-align: center;
+      padding: 6px 0;
+    }
 
     .empty-state {
       text-align: center;
@@ -340,6 +367,120 @@
       background: #FFF;
       border-radius: 16px;
     }
+
+    /* 수업료 */
+    .tuition-summary {
+      background: linear-gradient(135deg, #1B64DA 0%, #3182F6 60%, #4E9BFF 100%);
+      color: #FFF;
+      border-radius: 18px;
+      padding: 16px 18px 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(49,130,246,0.25);
+    }
+    .ts-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+    .ts-count {
+      background: rgba(255,255,255,0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+    .ts-total {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-top: 6px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .ts-total .won { font-size: 17px; font-weight: 700; margin-left: 3px; letter-spacing: 0; }
+    .ts-sub {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+    .tuition-list { display: flex; flex-direction: column; gap: 9px; }
+    .tuition-card {
+      background: #FFF;
+      border-radius: 15px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      cursor: pointer;
+      border-left: 4px solid #3182F6;
+    }
+    .tuition-card:active { transform: scale(0.988); }
+    .tuition-card.paid-card { border-left-color: #12B76A; }
+    .tc-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 24px;
+    }
+    .tc-name {
+      font-size: 15px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pay-toggle {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      background: #F2F4F6;
+      color: #8B95A1;
+      white-space: nowrap;
+    }
+    .pay-toggle.paid { background: #E7F8EF; color: #047857; }
+    .tc-amount {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tc-amount .won { font-size: 12.5px; font-weight: 700; margin-left: 2px; color: var(--sub); }
+    .tc-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .tc-meta .met {
+      background: #F2F4F6;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 600;
+    }
+    .tuition-add {
+      width: 100%;
+      margin-top: 12px;
+      border: 1.5px dashed #C9D2DC;
+      background: #FFF;
+      color: var(--sub);
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tuition-add:active { background: #F7F8FA; }
 
     /* Modal */
     .modal-backdrop {
@@ -377,6 +518,7 @@
       border-radius: 10px;
       font-size: 15px;
       background: #FAFAFB;
+      font-family: inherit;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -435,6 +577,7 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+      font-family: inherit;
     }
     .btn-cancel { background: #F2F4F6; color: var(--sub); }
     .btn-save { background: var(--primary); color: #FFF; }
@@ -447,13 +590,14 @@
       <div class="app-title">🎒 우리집 학원 스케줄</div>
       <div class="header-actions">
         <button class="icon-btn" onclick="openKidModal()">+ 아이</button>
-        <button class="icon-btn primary" onclick="openEventModal()">+ 일정</button>
+        <button class="icon-btn primary" id="btnAddMain" onclick="openEventModal()">+ 일정</button>
       </div>
     </div>
     <div class="kid-tabs" id="kidTabs"></div>
     <div class="view-switch">
-      <button class="view-btn active" id="btnDayView" onclick="setView('day')">요일별 보기</button>
-      <button class="view-btn" id="btnWeekView" onclick="setView('week')">주간 한눈에</button>
+      <button class="view-btn active" id="btnDayView" onclick="setView('day')">요일별</button>
+      <button class="view-btn" id="btnWeekView" onclick="setView('week')">주간</button>
+      <button class="view-btn" id="btnTuitionView" onclick="setView('tuition')">수업료</button>
     </div>
   </header>
 
@@ -532,8 +676,45 @@
     </div>
   </div>
 
+  <!-- 수업료 추가/수정 모달 -->
+  <div class="modal-backdrop" id="tuitionModal">
+    <div class="modal">
+      <h3 id="tuitionModalTitle">수업료 추가</h3>
+      <input type="hidden" id="tuId" />
+      <input type="hidden" id="tuOldKid" />
+      <div class="form-group">
+        <label>아이</label>
+        <select id="tuKid"></select>
+      </div>
+      <div class="form-group">
+        <label>학원 / 과목명</label>
+        <input type="text" id="tuName" placeholder="예: 영어학원, 피아노, 태권도" />
+      </div>
+      <div class="form-group">
+        <label>월 수업료 (원)</label>
+        <input type="text" id="tuAmount" inputmode="numeric" placeholder="예: 250,000" />
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>결제일 (선택)</label>
+          <select id="tuPayDay"></select>
+        </div>
+        <div class="form-group">
+          <label>결제수단 (선택)</label>
+          <input type="text" id="tuMethod" placeholder="예: 더모아" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-del" id="btnTuDelete" style="display:none" onclick="deleteTuition()">삭제</button>
+        <button class="btn btn-cancel" onclick="closeModal('tuitionModal')">취소</button>
+        <button class="btn btn-save" onclick="saveTuition()">저장</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+    const WEEKDAYS = ["월", "화", "수", "목", "금"];
     const CAT_LABELS = {
       school: "학교·하교",
       academy: "학원·학습",
@@ -580,6 +761,13 @@
           { id: "f5", day: "금", start: "16:15", end: "19:00", title: "영어학원", cat: "academy", memo: "19:00 하원" }
         ],
         kid2: []
+      },
+      tuitions: {
+        kid1: [
+          { id: "tu_sample1", name: "영어학원", amount: 250000, payDay: "10", method: "더모아", paid: {} },
+          { id: "tu_sample2", name: "피아노", amount: 130000, payDay: "5", method: "", paid: {} }
+        ],
+        kid2: []
       }
     };
 
@@ -592,12 +780,27 @@
     let allMode = false;        // 전체(함께) 보기 — 저장하지 않는 화면 모드
     let modalKidId = null;      // 모달이 대상으로 하는 아이
 
+    // 기존 저장 데이터(localStorage: academy_schedule_v1)는 그대로 살리고, 빠진 필드만 채운다.
+    function normalizeState(s) {
+      if (!s || typeof s !== "object") s = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      if (!Array.isArray(s.kids) || !s.kids.length) s.kids = JSON.parse(JSON.stringify(DEFAULT_DATA.kids));
+      s.kids = s.kids.filter(k => k && k.id && k.name);
+      if (!s.events || typeof s.events !== "object") s.events = {};
+      s.tuitions = s.tuitions || {};            // 수업료 하위 호환 (기존 데이터에 없음)
+      s.kids.forEach(k => {
+        if (!Array.isArray(s.events[k.id])) s.events[k.id] = [];
+        if (!Array.isArray(s.tuitions[k.id])) s.tuitions[k.id] = [];
+      });
+      if (!s.activeKidId || !s.kids.some(k => k.id === s.activeKidId)) s.activeKidId = s.kids[0].id;
+      return s;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem("academy_schedule_v1");
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeState(JSON.parse(raw));
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      return normalizeState(JSON.parse(JSON.stringify(DEFAULT_DATA)));
     }
 
     function saveState() {
@@ -608,7 +811,21 @@
       currentView = v;
       document.getElementById("btnDayView").classList.toggle("active", v === "day");
       document.getElementById("btnWeekView").classList.toggle("active", v === "week");
+      document.getElementById("btnTuitionView").classList.toggle("active", v === "tuition");
+      syncAddButton();
       render();
+    }
+
+    // 헤더 오른쪽 버튼: 수업료 탭에서는 '+ 수업료'
+    function syncAddButton() {
+      const b = document.getElementById("btnAddMain");
+      if (currentView === "tuition") {
+        b.textContent = "+ 수업료";
+        b.onclick = function () { openTuitionModal(); };
+      } else {
+        b.textContent = "+ 일정";
+        b.onclick = function () { openEventModal(); };
+      }
     }
 
     function selectKid(id) {
@@ -641,6 +858,20 @@
       const ampm = h >= 12 ? "오후" : "오전";
       const h12 = h > 12 ? h - 12 : (h === 0 ? 12 : h);
       return `${ampm} ${h12}:${String(m).padStart(2, "0")}`;
+    }
+
+    function won(n) {
+      return (Number(n) || 0).toLocaleString("ko-KR");
+    }
+
+    function monthKey(d) {
+      const x = d || new Date();
+      return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0");
+    }
+
+    function monthLabel() {
+      const x = new Date();
+      return x.getFullYear() + "년 " + (x.getMonth() + 1) + "월";
     }
 
     function render() {
@@ -690,7 +921,7 @@
               <div class="event-card cat-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
                 <div class="event-time">
                   ${e.start}
-                  ${e.end ? `<span>~ ${e.end}</span>` : ""}
+                  ${e.end ? `<span class="end-time">~ ${e.end}</span>` : ""}
                 </div>
                 <div class="event-body">
                   <div class="event-top">
@@ -705,24 +936,110 @@
           : `<div class="empty-state">${selectedDay}요일은 등록된 일정이 없어요.<br/>오른쪽 위 <b>+ 일정</b>으로 추가해 보세요!</div>`;
 
         main.innerHTML = dayBar + summary + list;
-      } else {
-        const weekCols = ["월", "화", "수", "목", "금"].map(d => {
+        return;
+      }
+
+      if (currentView === "week") {
+        const miniItem = (e) => `
+          <div class="mini-item mini-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
+            ${allMode ? `<span class="mini-kid ${kidColor(e._kidIdx)}">[${kidShort(e._kidName)}]</span>` : ""}
+            <strong>${e.start}${e.end ? "~" + e.end : ""}</strong>
+            ${e.title}
+          </div>`;
+
+        const weekCols = WEEKDAYS.map(d => {
           const list = events.filter(e => e.day === d);
           return `
             <div class="week-col">
               <div class="week-col-head ${d === todayLabel ? 'today' : ''}">${d}</div>
-              ${list.map(e => `
-                <div class="mini-item mini-${e.cat}" onclick="openEventModal('${e.id}','${e._kidId}')">
-                  ${allMode ? `<span class="mini-kid ${kidColor(e._kidIdx)}">[${kidShort(e._kidName)}]</span>` : ""}
-                  <strong>${e.start}</strong>
-                  ${e.title}
-                </div>
-              `).join("")}
+              ${list.map(miniItem).join("") || ""}
             </div>
           `;
         }).join("");
-        main.innerHTML = `<div class="week-grid">${weekCols}</div>`;
+
+        const weekendCols = ["토", "일"].map(d => {
+          const list = events.filter(e => e.day === d);
+          return `
+            <div class="week-col weekend">
+              <div class="week-col-head weekend ${d === todayLabel ? 'today' : ''}">${d}</div>
+              ${list.map(miniItem).join("") || `<div class="week-empty">일정 없음</div>`}
+            </div>
+          `;
+        }).join("");
+
+        main.innerHTML = `<div class="week-grid">${weekCols}</div><div class="weekend-grid">${weekendCols}</div>`;
+        return;
       }
+
+      renderTuition(main);
+    }
+
+    function renderTuition(main) {
+      const kids = state.kids || [];
+      const mk = monthKey();
+      const rows = [];
+      kids.forEach((k, ki) => {
+        if (allMode || k.id === state.activeKidId) {
+          (state.tuitions[k.id] || []).forEach(t => rows.push({ t, kid: k, ki }));
+        }
+      });
+
+      if (!rows.length) {
+        main.innerHTML = `<div class="empty-state">등록된 수업료가 없어요.<br/>오른쪽 위 <b>+ 수업료</b>로 추가해 보세요!</div>
+          <button class="tuition-add" onclick="openTuitionModal()">+ 수업료 추가</button>`;
+        return;
+      }
+
+      const total = rows.reduce((s, r) => s + (Number(r.t.amount) || 0), 0);
+      const paidRows = rows.filter(r => r.t.paid && r.t.paid[mk]);
+      const unpaidRows = rows.filter(r => !(r.t.paid && r.t.paid[mk]));
+      const unpaidTotal = unpaidRows.reduce((s, r) => s + (Number(r.t.amount) || 0), 0);
+
+      rows.sort((a, b) => {
+        const pa = a.t.payDay ? Number(a.t.payDay) : 99;
+        const pb = b.t.payDay ? Number(b.t.payDay) : 99;
+        return pa - pb || (a.t.name || "").localeCompare(b.t.name || "");
+      });
+
+      const cards = rows.map(({ t, kid, ki }) => `
+        <div class="tuition-card ${t.paid && t.paid[mk] ? 'paid-card' : ''}" onclick="openTuitionModal('${kid.id}','${t.id}')">
+          <div class="tc-top">
+            ${allMode ? `<span class="kid-tag ${kidColor(ki)}">${kidShort(kid.name)}</span>` : ""}
+            <span class="tc-name">${t.name}</span>
+            <button class="pay-toggle ${t.paid && t.paid[mk] ? 'paid' : ''}" onclick="event.stopPropagation();togglePaid('${kid.id}','${t.id}')">${t.paid && t.paid[mk] ? '납부완료' : '미납'}</button>
+          </div>
+          <div class="tc-amount">${won(t.amount)}<span class="won">원</span></div>
+          ${(t.payDay || t.method) ? `<div class="tc-meta">
+            ${t.payDay ? `<span class="met">매월 ${t.payDay}일</span>` : ""}
+            ${t.method ? `<span class="met">${t.method}</span>` : ""}
+          </div>` : ""}
+        </div>
+      `).join("");
+
+      main.innerHTML = `
+        <div class="tuition-summary">
+          <div class="ts-top">
+            <span>${monthLabel()} 학원비${allMode ? " · 전체" : ""}</span>
+            <span class="ts-count">${rows.length}건 중 ${paidRows.length}건 납부</span>
+          </div>
+          <div class="ts-total">${won(total)}<span class="won">원</span></div>
+          <div class="ts-sub">${unpaidRows.length ? `미납 ${unpaidRows.length}건 · ${won(unpaidTotal)}원` : "이번 달 납부 완료 🎉"}</div>
+        </div>
+        <div class="tuition-list">${cards}</div>
+        <button class="tuition-add" onclick="openTuitionModal()">+ 수업료 추가</button>
+      `;
+    }
+
+    function togglePaid(kidId, tid) {
+      const list = state.tuitions[kidId] || [];
+      const t = list.find(x => x.id === tid);
+      if (!t) return;
+      t.paid = t.paid || {};
+      const mk = monthKey();
+      if (t.paid[mk]) delete t.paid[mk];
+      else t.paid[mk] = true;
+      saveState();
+      render();
     }
 
     function openEventModal(id, kidId) {
@@ -786,7 +1103,7 @@
     }
 
     function renderDayChips() {
-      const allWeekdays = ["월", "화", "수", "목", "금"].every(d => newEventDays.includes(d));
+      const allWeekdays = WEEKDAYS.every(d => newEventDays.includes(d));
       document.getElementById("evDayChips").innerHTML =
         DAYS.map(d =>
           `<button type="button" class="day-chip ${newEventDays.includes(d) ? 'on' : ''}" onclick="toggleNewDay('${d}')">${d}</button>`
@@ -801,10 +1118,9 @@
     }
 
     function toggleWeekdays() {
-      const weekdays = ["월", "화", "수", "목", "금"];
-      const allOn = weekdays.every(d => newEventDays.includes(d));
-      if (allOn) newEventDays = newEventDays.filter(d => !weekdays.includes(d));
-      else newEventDays = DAYS.filter(d => weekdays.includes(d) || newEventDays.includes(d));
+      const allOn = WEEKDAYS.every(d => newEventDays.includes(d));
+      if (allOn) newEventDays = newEventDays.filter(d => !WEEKDAYS.includes(d));
+      else newEventDays = DAYS.filter(d => WEEKDAYS.includes(d) || newEventDays.includes(d));
       renderDayChips();
     }
 
@@ -861,11 +1177,10 @@
       const ok = confirm(`${selectedDay}요일 일정(${dayEvents.length}개)을 월~금 모든 요일에 복사할까요?\n(다른 평일 기존 일정은 이 일정으로 덮어씁니다)`);
       if (!ok) return;
 
-      const weekdays = ["월", "화", "수", "목", "금"];
-      const kept = list.filter(e => !weekdays.includes(e.day));
+      const kept = list.filter(e => !WEEKDAYS.includes(e.day));
       const stamp = Date.now();
       const copied = [];
-      weekdays.forEach((d, di) => {
+      WEEKDAYS.forEach((d, di) => {
         dayEvents.forEach((e, ei) => {
           copied.push({ ...e, id: `ev_${stamp}_${di}_${ei}`, day: d });
         });
@@ -885,6 +1200,82 @@
       render();
     }
 
+    /* ---------- 수업료 ---------- */
+    function buildPayDayOptions() {
+      let html = `<option value="">지정 안 함</option>`;
+      for (let d = 1; d <= 31; d++) html += `<option value="${d}">매월 ${d}일</option>`;
+      document.getElementById("tuPayDay").innerHTML = html;
+    }
+
+    function openTuitionModal(kidId, tid) {
+      const kids = state.kids || [];
+      const sel = document.getElementById("tuKid");
+      sel.innerHTML = kids.map(k => `<option value="${k.id}">${k.name}</option>`).join("");
+
+      let tu = null;
+      let ownerKid = kidId || state.activeKidId;
+      if (tid) {
+        const list = state.tuitions[ownerKid] || [];
+        tu = list.find(x => x.id === tid) || null;
+      }
+
+      document.getElementById("tuitionModalTitle").textContent = tu ? "수업료 수정" : "수업료 추가";
+      document.getElementById("tuId").value = tu ? tu.id : "";
+      document.getElementById("tuOldKid").value = tu ? ownerKid : "";
+      sel.value = tu ? ownerKid : (kids.some(k => k.id === state.activeKidId) ? state.activeKidId : (kids[0] ? kids[0].id : ""));
+      document.getElementById("tuName").value = tu ? tu.name : "";
+      document.getElementById("tuAmount").value = tu ? won(tu.amount) : "";
+      buildPayDayOptions();
+      document.getElementById("tuPayDay").value = tu && tu.payDay ? String(tu.payDay) : "";
+      document.getElementById("tuMethod").value = tu ? (tu.method || "") : "";
+      document.getElementById("btnTuDelete").style.display = tu ? "block" : "none";
+      document.getElementById("tuitionModal").classList.add("open");
+    }
+
+    function saveTuition() {
+      const id = document.getElementById("tuId").value;
+      const oldKid = document.getElementById("tuOldKid").value;
+      const kidId = document.getElementById("tuKid").value;
+      const name = document.getElementById("tuName").value.trim();
+      const amount = Number(document.getElementById("tuAmount").value.replace(/[^\d]/g, "") || 0);
+      const payDay = document.getElementById("tuPayDay").value;
+      const method = document.getElementById("tuMethod").value.trim();
+
+      if (!kidId) return alert("아이를 선택해 주세요.");
+      if (!name) return alert("학원 또는 과목명을 입력해 주세요.");
+      if (!amount) return alert("월 수업료를 입력해 주세요.");
+
+      if (!Array.isArray(state.tuitions[kidId])) state.tuitions[kidId] = [];
+
+      let paid = {};
+      if (id) {
+        const oldList = state.tuitions[oldKid] || [];
+        const found = oldList.find(x => x.id === id);
+        if (found) paid = found.paid || {};
+        state.tuitions[oldKid] = oldList.filter(x => x.id !== id);
+      }
+      // 같은 아이 안에서 같은 id가 남아 있지 않게 정리
+      state.tuitions[kidId] = state.tuitions[kidId].filter(x => x.id !== id);
+      state.tuitions[kidId].push({
+        id: id || ("tu_" + Date.now()),
+        name, amount, payDay, method, paid
+      });
+
+      saveState();
+      closeModal("tuitionModal");
+      render();
+    }
+
+    function deleteTuition() {
+      const id = document.getElementById("tuId").value;
+      const oldKid = document.getElementById("tuOldKid").value;
+      if (!id || !oldKid) return;
+      state.tuitions[oldKid] = (state.tuitions[oldKid] || []).filter(x => x.id !== id);
+      saveState();
+      closeModal("tuitionModal");
+      render();
+    }
+
     function openKidModal() {
       document.getElementById("newKidName").value = "";
       document.getElementById("kidModal").classList.add("open");
@@ -896,6 +1287,7 @@
       const id = "kid_" + Date.now();
       state.kids.push({ id, name });
       state.events[id] = [];
+      state.tuitions[id] = [];
       state.activeKidId = id;
       allMode = false;
       saveState();
@@ -907,6 +1299,16 @@
       document.getElementById(id).classList.remove("open");
     }
 
+    // 수업료 금액 입력: 숫자만 남기고 쉼표 표시
+    (function bindAmountInput() {
+      const el = document.getElementById("tuAmount");
+      el.addEventListener("input", function () {
+        const d = el.value.replace(/[^\d]/g, "");
+        el.value = d ? Number(d).toLocaleString("ko-KR") : "";
+      });
+    })();
+
+    syncAddButton();
     render();
   </script>
 </body>
