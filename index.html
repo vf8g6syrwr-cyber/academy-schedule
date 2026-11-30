@@ -621,6 +621,10 @@
 
     /* ---- 실납부 · 교재비 · 납부 주기 ---- */
     .app-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 400px) {
+      .app-title { font-size: 17px; letter-spacing: -0.5px; }
+      .icon-btn { padding: 7px 9px; }
+    }
     .header-actions { flex-shrink: 0; }
     .icon-btn.bell { padding: 7px 9px; font-size: 15px; line-height: 1.1; }
 
@@ -1045,6 +1049,8 @@
     // 헤더 오른쪽 버튼: 수업료 탭에서는 '+ 수업료'
     function syncAddButton() {
       const b = document.getElementById("btnAddMain");
+      const bell = document.querySelector(".icon-btn.bell");
+      if (bell) bell.style.display = currentView === "tuition" ? "none" : "";
       if (currentView === "tuition") {
         b.textContent = "+ 수업료";
         b.onclick = function () { openTuitionModal(); };
@@ -1294,7 +1300,7 @@
         const meta = [];
         if (isQ) meta.push(`<span class="met cycle">분기 (3개월)</span>`);
         const monthsTxt = isQ ? tuDueMonths(t).join("·") + "월" : "매월";
-        if (t.payDay) meta.push(`<span class="met">${monthsTxt} ${t.payDay}일</span>`);
+        if (t.payDay) meta.push(`<span class="met">${monthsTxt} ${t.payDay}일${isQ ? " 납부" : ""}</span>`);
         else if (isQ) meta.push(`<span class="met">${monthsTxt} 납부</span>`);
         if (t.method) meta.push(`<span class="met">${esc(t.method)}</span>`);
         if (!due) meta.push(`<span class="met dim">이번 달 납부 없음</span>`);
@@ -1555,7 +1561,7 @@
       }
 
       const parts = [`${isQ ? "분기 1회" : "1회"} 납부 <b>${won(total)}원</b>`];
-      if (actualRaw && pay !== base) parts.push(`기준 ${won(base)}원`);
+      if (actualRaw && pay !== base) parts.push(`기준 수업료 ${won(base)}원`);
       if (book) parts.push(`교재비 ${won(book)}원 포함`);
 
       let html = `<div>${parts.join(" · ")}</div>`;
