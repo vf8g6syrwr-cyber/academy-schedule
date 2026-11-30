@@ -2147,6 +2147,14 @@
           mini.style.display = "";
           mini.textContent = includeAll ? "이 아이만 내보내기" : "전체 아이 한 번에";
           mini.onclick = function () { renderIcs(buildIcs(!includeAll), !includeAll); };
+          setIcsStatus("");
+        } else if (isHomeScreenApp()) {
+          // 홈 화면 앱 안에서 다시 열렸다면(사파리로 안 넘어감) — 주소를 사파리에 넣는 길을 남긴다
+          urlRow.style.display = "";
+          document.getElementById("icsUrlInput").value = location.href;
+          setIcsStatus("앱 안 화면에서 열렸다면 파란 버튼이 반응하지 않을 수 있어요. 그럴 때는 <b>사파리 앱</b> 주소창에 아래 주소를 붙여 넣어 주세요.");
+        } else {
+          setIcsStatus("아래 파란 버튼을 누르면 <b>캘린더에 추가</b> 창이 떠요.");
         }
         steps.innerHTML =
           "<li>파란 버튼을 누르면 <b>캘린더에 추가</b> 창이 떠요.</li>" +
@@ -2254,7 +2262,6 @@
           dataMode: true,
           file: payload.f
         });
-        setIcsStatus("아래 파란 버튼을 누르면 <b>캘린더에 추가</b> 창이 떠요.");
         return true; // 해시를 남겨 두어 새로 고쳐도 버튼이 살아 있게 한다
       }
 
