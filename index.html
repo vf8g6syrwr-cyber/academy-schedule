@@ -2155,8 +2155,8 @@
         return;
       }
 
-      if (isHomeScreenApp()) {
-        // 홈 화면 앱: 앱 안에서는 파일·data: 이동이 막혀 사파리로 넘긴다(주소에 일정 데이터 포함)
+      if (isIOSDevice() && isHomeScreenApp()) {
+        // 아이폰 홈 화면 앱: 앱 안에서는 파일·data: 이동이 막혀 사파리로 넘긴다(주소에 일정 데이터 포함)
         link.style.display = "";
         link.setAttribute("target", "_blank");
         link.setAttribute("rel", "noopener");
