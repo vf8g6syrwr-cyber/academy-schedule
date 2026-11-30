@@ -762,13 +762,8 @@
         ],
         kid2: []
       },
-      tuitions: {
-        kid1: [
-          { id: "tu_sample1", name: "영어학원", amount: 250000, payDay: "10", method: "더모아", paid: {} },
-          { id: "tu_sample2", name: "피아노", amount: 130000, payDay: "5", method: "", paid: {} }
-        ],
-        kid2: []
-      }
+      // 수업료는 사용자가 직접 입력한다 (예시 금액을 넣지 않는다)
+      tuitions: { kid1: [], kid2: [] }
     };
 
     let state = loadState();
