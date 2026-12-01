@@ -672,9 +672,17 @@
 
     /* ---- 실납부 · 교재비 · 납부 주기 ---- */
     .app-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 430px) {
+      header { padding-left: 13px; padding-right: 13px; }
+      .app-title { font-size: 16px; letter-spacing: -0.5px; }
+      .app-title .t-emoji { display: none; }
+      .icon-btn { padding: 6px 8px; font-size: 12.5px; }
+      .icon-btn.bell { padding: 6px 7px; font-size: 14px; }
+      .header-actions { gap: 6px; }
+    }
     @media (max-width: 400px) {
-      .app-title { font-size: 17px; letter-spacing: -0.5px; }
-      .icon-btn { padding: 7px 9px; }
+      .app-title { font-size: 15.5px; }
+      .icon-btn { padding: 6px 7px; }
     }
     .header-actions { flex-shrink: 0; }
     .icon-btn.bell { padding: 7px 9px; font-size: 15px; line-height: 1.1; }
@@ -917,7 +925,7 @@
 <body>
   <header>
     <div class="top-row">
-      <div class="app-title">🎒 우리집 학원 스케줄</div>
+      <div class="app-title"><span class="t-emoji">🎒 </span>우리집 학원 스케줄</div>
       <div class="header-actions">
         <button class="icon-btn" onclick="openBackupModal()" title="데이터 백업·복원" aria-label="데이터 백업 복원">💾</button>
         <button class="icon-btn bell" onclick="openIcsModal()" title="아이폰 캘린더 5분 전 알림" aria-label="아이폰 캘린더 5분 전 알림으로 내보내기">🔔</button>
