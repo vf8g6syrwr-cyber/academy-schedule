@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#F7F8FA" />
   <!-- 앱을 고쳐 다시 배포할 때는 아래 app-build, manifest 링크의 v, manifest.json의 start_url v 값을 같은 날짜로 함께 올린다(아이폰 홈 화면 앱 캐시 우회). -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta name="app-build" content="20261201" />
-  <link rel="manifest" href="manifest-v2.json" />
+  <meta name="app-build" content="20261201c" />
+  <link rel="manifest" href="manifest-v2.json?v=20261201c" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <title>우리집 학원 스케줄</title>
   <style>
@@ -811,6 +811,107 @@
     .ics-steps { margin: 0 0 12px; padding-left: 18px; font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.6; }
     .ics-steps b { color: var(--text); }
     .ics-week-btn { margin-top: 12px; }
+
+    /* ---- 💾 백업 / 복원 (사파리 ↔ 홈 화면 앱 데이터 옮기기) ---- */
+    .bk-env {
+      display: inline-block;
+      background: #191F28;
+      color: #FFF;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bk-step {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      margin-bottom: 10px;
+      background: #FBFCFD;
+    }
+    .bk-step-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 3px;
+    }
+    .bk-step-head .n {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bk-step-desc { font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; margin-bottom: 9px; }
+    .bk-meta {
+      background: #EEF2FF;
+      color: #3730A3;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .bk-meta b { color: #312E81; font-variant-numeric: tabular-nums; }
+    .bk-btn {
+      display: block;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+    }
+    .bk-btn:last-child { margin-bottom: 0; }
+    .bk-btn:active { transform: scale(0.985); }
+    .bk-btn.primary { background: var(--primary); color: #FFF; }
+    .bk-btn.soft { background: var(--primary-soft); color: #1B64DA; }
+    .bk-btn.gray { background: #F2F4F6; color: #4E5968; font-size: 13.5px; padding: 11px; }
+    .bk-btn:disabled { opacity: 0.5; }
+    .bk-paste-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .bk-paste-row .bk-btn { margin-bottom: 0; flex: 1; font-size: 12.5px; padding: 11px 6px; }
+    .bk-textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #FFF;
+      padding: 10px 11px;
+      font-size: 11.5px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      line-height: 1.45;
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+    .bk-warn { font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .bk-status {
+      display: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .bk-status.ok { display: block; background: #E7F8EF; color: #047857; }
+    .bk-status.err { display: block; background: #FEE2E2; color: #B91C1C; }
+    .bk-status.info { display: block; background: #F2F4F6; color: #4E5968; }
   </style>
 </head>
 <body>
@@ -818,6 +919,7 @@
     <div class="top-row">
       <div class="app-title">🎒 우리집 학원 스케줄</div>
       <div class="header-actions">
+        <button class="icon-btn" onclick="openBackupModal()" title="데이터 백업·복원" aria-label="데이터 백업 복원">💾</button>
         <button class="icon-btn bell" onclick="openIcsModal()" title="아이폰 캘린더 5분 전 알림" aria-label="아이폰 캘린더 5분 전 알림으로 내보내기">🔔</button>
         <button class="icon-btn" onclick="openKidModal()">+ 아이</button>
         <button class="icon-btn primary" id="btnAddMain" onclick="openEventModal()">+ 일정</button>
@@ -1008,6 +1110,48 @@
       </ol>
       <div class="modal-actions">
         <button class="btn btn-cancel" onclick="closeModal('icsModal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 💾 백업 / 복원: 사파리 ↔ 홈 화면 앱 데이터 옮기기 -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <h3>💾 데이터 백업 / 복원</h3>
+      <div class="ics-info">
+        <span class="big">사파리와 홈 화면 앱은 저장 공간이 따로예요</span>
+        그래서 한쪽에서 입력한 일정·수업료가 다른 쪽에 보이지 않아요.<br/>
+        <b>지금 보이는 이 앱에서 복사 → 옮길 앱에서 붙여넣기</b> 하면 그대로 옮겨져요.
+      </div>
+      <div class="bk-env" id="bkEnv">지금 이 앱</div>
+      <div class="bk-status" id="bkStatus"></div>
+
+      <!-- ① 내보내기 -->
+      <div class="bk-step">
+        <div class="bk-step-head"><span class="n">1</span>이 앱 데이터 → 다른 곳으로</div>
+        <div class="bk-step-desc">지금 이 앱에 들어 있는 전체 데이터를 복사해 두는 단계예요.</div>
+        <div class="bk-meta" id="bkNowMeta"></div>
+        <button class="bk-btn primary" onclick="backupCopy()">📋 전체 데이터 복사하기</button>
+        <button class="bk-btn soft" onclick="backupSaveFile()">📥 파일로 저장 (.json)</button>
+        <textarea class="bk-textarea" id="bkExportText" readonly style="display:none" onclick="this.select()"></textarea>
+      </div>
+
+      <!-- ② 가져오기 -->
+      <div class="bk-step">
+        <div class="bk-step-head"><span class="n">2</span>복사한 데이터 → 이 앱으로</div>
+        <div class="bk-step-desc">다른 곳에서 복사한 내용을 아래 칸에 <b>붙여넣고</b> <b>적용하기</b>를 누르면 끝나요.</div>
+        <div class="bk-paste-row">
+          <button class="bk-btn soft" onclick="backupPasteFromClipboard()">📋 붙여넣기</button>
+          <button class="bk-btn gray" onclick="document.getElementById('bkFileInput').click()">📂 파일에서 불러오기</button>
+        </div>
+        <input type="file" id="bkFileInput" accept=".json,application/json" style="display:none" onchange="backupLoadFile(event)" />
+        <textarea class="bk-textarea" id="bkImportText" placeholder='여기에 붙여넣기 — {&quot;activeKidId&quot;: ... 로 시작하는 긴 글자' autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <button class="bk-btn primary" onclick="backupApply()">✅ 적용하기</button>
+        <div class="bk-warn">적용하면 이 앱에 있던 일정·수업료는 복사한 내용으로 바뀌어요. (적용 전 지금 데이터는 앱 안에 자동으로 따로 보관돼요)</div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal('backupModal')">닫기</button>
       </div>
     </div>
   </div>
@@ -2279,6 +2423,184 @@
       setIcsStatus(`📄 <b>${esc(icsFileName(all))}</b> 파일이 준비됐어요.<br/>아래 파란 버튼을 누르면 캘린더에 넣을 수 있어요.`);
       try { history.replaceState(null, "", location.pathname); } catch (e) {}
       return true;
+    }
+
+    /* ---------- 💾 백업 / 복원 (사파리 ↔ 홈 화면 앱 데이터 옮기기) ----------
+       iOS는 사파리 탭과 홈 화면 앱(standalone)의 localStorage가 서로 격리되어 있다.
+       그래서 한쪽 데이터를 클립보드/파일로 내보내 다른 쪽에서 그대로 되살린다.
+       저장 키(academy_schedule_v1)와 데이터 형식은 절대 바꾸지 않는다. */
+    const STORE_KEY = "academy_schedule_v1";
+
+    // 지금 저장돼 있는 원문 JSON (메모리 상태와 동일)
+    function currentDataJson() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return raw;
+      } catch (e) {}
+      return JSON.stringify(state);
+    }
+
+    function dataSummaryOf(s) {
+      const kids = (s && Array.isArray(s.kids)) ? s.kids : [];
+      let ev = 0, tu = 0, monthly = 0;
+      kids.forEach(k => {
+        const list = (s.events && s.events[k.id]) || [];
+        if (Array.isArray(list)) ev += list.length;
+        const tlist = (s.tuitions && s.tuitions[k.id]) || [];
+        if (Array.isArray(tlist)) tlist.forEach(t => { tu++; monthly += tuMonthly(t); });
+      });
+      return { kids: kids.length, ev: ev, tu: tu, monthly: monthly };
+    }
+
+    function bkEnvLabel() {
+      if (isHomeScreenApp()) return "지금은 홈 화면 앱에서 열려 있어요";
+      if (isIOSDevice()) return "지금은 사파리에서 열려 있어요";
+      return "지금 이 브라우저에서 열려 있어요";
+    }
+
+    function setBkStatus(kind, html) {
+      const el = document.getElementById("bkStatus");
+      if (!el) return;
+      el.className = "bk-status" + (html ? " " + kind : "");
+      el.innerHTML = html || "";
+    }
+
+    function openBackupModal() {
+      const ex = document.getElementById("bkExportText");
+      ex.value = "";
+      ex.style.display = "none";
+      document.getElementById("bkImportText").value = "";
+      setBkStatus("", "");
+      document.getElementById("bkEnv").textContent = bkEnvLabel();
+      const sum = dataSummaryOf(state);
+      document.getElementById("bkNowMeta").innerHTML =
+        `지금 이 앱: 아이 <b>${sum.kids}명</b> · 일정 <b>${sum.ev}개</b> · 수업료 <b>${sum.tu}건</b>` +
+        ` <span style="font-weight:600;color:#4F46E5">(월 환산 ${won(sum.monthly)}원)</span>`;
+      document.getElementById("backupModal").classList.add("open");
+    }
+
+    // ① 내보내기 — 클립보드로 복사 (아이폰 구버전은 임시 입력칸/직접 선택으로 대체)
+    function backupCopy() {
+      const json = currentDataJson();
+      const done = function () {
+        setBkStatus("ok", "✅ 복사했어요! 이제 <b>옮길 앱</b>(홈 화면 앱)을 열고 → 💾 → <b>② 붙여넣기</b> → <b>✅ 적용하기</b> 순서로 누르면 돼요.");
+      };
+      const fallback = function () {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = json;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) return done();
+        } catch (e) {}
+        const ex = document.getElementById("bkExportText");
+        ex.value = json;
+        ex.style.display = "block";
+        ex.focus();
+        ex.select();
+        setBkStatus("err", "자동 복사가 막혔어요. 나온 글자를 <b>길게 눌러 전체 선택 → 복사</b>한 뒤 옮길 앱에 붙여넣어 주세요.");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    // ① 내보내기 — .json 파일로 저장 (사파리·PC)
+    function backupSaveFile() {
+      const json = currentDataJson();
+      const d = new Date();
+      const name = "우리집-학원-백업-" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()) + ".json";
+      try {
+        const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 8000);
+        setBkStatus("ok", "📥 <b>" + esc(name) + "</b> 으로 저장했어요.<br/>홈 화면 앱에서는 <b>② 파일에서 불러오기</b>로 이 파일을 열면 돼요.");
+      } catch (e) {
+        setBkStatus("err", "파일 저장이 막혔어요. 위의 <b>📋 전체 데이터 복사하기</b>로 옮겨 주세요.");
+      }
+    }
+
+    // ② 가져오기 — 클립보드에서 바로 읽어오기 (안 되면 직접 붙여넣기 안내)
+    function backupPasteFromClipboard() {
+      const manual = function () {
+        const box = document.getElementById("bkImportText");
+        box.focus();
+        setBkStatus("info", "자동 붙여넣기가 막혔어요. 아래 칸을 <b>길게 눌러 → 붙여넣기</b>를 골라 주세요.");
+      };
+      if (!(navigator.clipboard && navigator.clipboard.readText)) return manual();
+      navigator.clipboard.readText().then(function (txt) {
+        if (!txt || !String(txt).trim()) {
+          return setBkStatus("info", "클립보드가 비어 있어요. 먼저 지금 쓰는 앱에서 <b>📋 전체 데이터 복사하기</b>를 눌러 주세요.");
+        }
+        document.getElementById("bkImportText").value = String(txt).trim();
+        setBkStatus("info", "📋 붙여넣었어요. 아래 <b>✅ 적용하기</b>를 누르면 확인 후 옮겨져요.");
+      }).catch(manual);
+    }
+
+    // ② 가져오기 — 파일 선택
+    function backupLoadFile(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        document.getElementById("bkImportText").value = String(reader.result || "").trim();
+        setBkStatus("info", "📂 <b>" + esc(f.name) + "</b> 불러왔어요. <b>✅ 적용하기</b>를 눌러 주세요.");
+      };
+      reader.onerror = function () { setBkStatus("err", "파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요."); };
+      reader.readAsText(f, "utf-8");
+      ev.target.value = "";
+    }
+
+    // ② 적용 — 파싱·검증 후 저장하고 화면을 다시 그린다
+    function backupApply() {
+      const raw = String(document.getElementById("bkImportText").value || "").trim();
+      if (!raw) return setBkStatus("info", "먼저 위 <b>📋 붙여넣기</b>를 누르거나 칸에 붙여넣어 주세요.");
+
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.kids) || !parsed.events || typeof parsed.events !== "object") {
+        return setBkStatus("err", "학원 스케줄 데이터가 아니에요. 옮기려는 앱에서 <b>📋 전체 데이터 복사하기</b>를 누른 뒤 <b>처음부터 끝까지 통째로</b> 복사했는지 확인해 주세요.");
+      }
+
+      const next = normalizeState(parsed);
+      const sum = dataSummaryOf(next);
+      const now = dataSummaryOf(state);
+      const msg =
+        "이 앱의 데이터를 붙여넣은 내용으로 바꿀까요?\n\n" +
+        "가져올 내용: 아이 " + sum.kids + "명 · 일정 " + sum.ev + "개 · 수업료 " + sum.tu + "건 (월 환산 " + won(sum.monthly) + "원)\n" +
+        "지금 이 앱: 아이 " + now.kids + "명 · 일정 " + now.ev + "개 · 수업료 " + now.tu + "건 (월 환산 " + won(now.monthly) + "원)\n\n" +
+        "지금 데이터는 앱 안에 자동으로 따로 보관됩니다.";
+      if (!confirm(msg)) return;
+
+      // 적용 직전 데이터를 따로 남겨 두기 (실수해도 되돌릴 수 있게)
+      try {
+        const prev = localStorage.getItem(STORE_KEY);
+        if (prev) localStorage.setItem(STORE_KEY + "_beforeImport_" + Date.now(), prev);
+      } catch (e) {}
+
+      state = next;
+      allMode = false;
+      saveState();
+      closeModal("backupModal");
+      render();
+      setBkStatus("", "");
+      alert("✅ 옮겼어요!\n아이 " + sum.kids + "명 · 일정 " + sum.ev + "개 · 수업료 " + sum.tu + "건 (월 환산 " + won(sum.monthly) + "원)");
     }
 
     syncAddButton();
