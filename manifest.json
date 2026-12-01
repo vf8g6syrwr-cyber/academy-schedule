@@ -1,7 +1,7 @@
 {
   "name": "우리집 학원 스케줄",
   "short_name": "학원스케줄",
-  "start_url": ".",
+  "start_url": "./index.html?v=20261201",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
